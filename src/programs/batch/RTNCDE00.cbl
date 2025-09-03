@@ -9,9 +9,15 @@
       *****************************************************************
        
        ENVIRONMENT DIVISION.
+      * ENVIRONMENT DIVISION: System and file configuration
+      * Similar to configuration files or environment setup in modern applications
        
        DATA DIVISION.
+      * DATA DIVISION: All variable and data structure declarations
+      * Similar to class properties or struct definitions in modern languages
        WORKING-STORAGE SECTION.
+      * WORKING-STORAGE: Local variables that persist during program execution
+      * Like instance variables in OOP or static variables in functions
        01  WS-CURRENT-TIME.
            05 WS-CURRENT-DATE.
               10 WS-CURRENT-YEAR     PIC 9(4).
@@ -23,6 +29,8 @@
            05 WS-CURRENT-MILLISEC    PIC 9(2).
            
        01  WS-DB2-AREA.
+      * EXEC SQL: Embedded SQL statements for database operations
+      * Similar to SQL queries in modern database frameworks
            EXEC SQL INCLUDE SQLCA END-EXEC.
            
        LINKAGE SECTION.
@@ -30,20 +38,27 @@
            COPY RTNCODE.
            
        PROCEDURE DIVISION USING RC-REQUEST-AREA.
+      * EVALUATE is COBOL's switch statement for handling multiple conditions
+      * Similar to switch/case in modern languages
            EVALUATE TRUE
                WHEN RC-INITIALIZE
+      * PERFORM statements are like function calls in modern languages
                     PERFORM P100-INIT-RETURN-CODES
                        THRU P100-EXIT
                WHEN RC-SET-CODE
+      * PERFORM statements are like function calls in modern languages
                     PERFORM P200-SET-RETURN-CODE
                        THRU P200-EXIT
                WHEN RC-GET-CODE
+      * PERFORM statements are like function calls in modern languages
                     PERFORM P300-GET-RETURN-CODE
                        THRU P300-EXIT
                WHEN RC-LOG-CODE
+      * PERFORM statements are like function calls in modern languages
                     PERFORM P400-LOG-RETURN-CODE
                        THRU P400-EXIT
                WHEN RC-ANALYZE
+      * PERFORM statements are like function calls in modern languages
                     PERFORM P500-ANALYZE-CODES
                        THRU P500-EXIT
            END-EVALUATE.
@@ -67,6 +82,8 @@
            
            MOVE RC-NEW-CODE TO RC-CURRENT-CODE.
            
+      * EVALUATE is COBOL's switch statement for handling multiple conditions
+      * Similar to switch/case in modern languages
            EVALUATE RC-NEW-CODE
                WHEN 0
                     SET RC-STATUS-SUCCESS TO TRUE
@@ -93,6 +110,8 @@
        P400-LOG-RETURN-CODE.
            MOVE FUNCTION CURRENT-DATE TO WS-CURRENT-TIME.
            
+      * EXEC SQL: Embedded SQL statements for database operations
+      * Similar to SQL queries in modern database frameworks
            EXEC SQL
                 INSERT INTO RTNCODES
                 (TIMESTAMP,
@@ -119,6 +138,8 @@
            EXIT.
            
        P500-ANALYZE-CODES.
+      * EXEC SQL: Embedded SQL statements for database operations
+      * Similar to SQL queries in modern database frameworks
            EXEC SQL
                 SELECT COUNT(*),
                        MAX(RETURN_CODE),

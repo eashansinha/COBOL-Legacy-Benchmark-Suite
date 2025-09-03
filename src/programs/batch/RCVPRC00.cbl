@@ -8,6 +8,8 @@
        PROGRAM-ID. RCVPRC00.
        
        ENVIRONMENT DIVISION.
+      * ENVIRONMENT DIVISION: System and file configuration
+      * Similar to configuration files or environment setup in modern applications
        CONFIGURATION SECTION.
        SOURCE-COMPUTER. IBM-ZOS.
        OBJECT-COMPUTER. IBM-ZOS.
@@ -29,6 +31,8 @@
                FILE STATUS IS WS-PSR-STATUS.
        
        DATA DIVISION.
+      * DATA DIVISION: All variable and data structure declarations
+      * Similar to class properties or struct definitions in modern languages
        FILE SECTION.
        FD  BATCH-CONTROL-FILE.
            COPY BCHCTL.
@@ -37,6 +41,8 @@
            COPY PRCSEQ.
        
        WORKING-STORAGE SECTION.
+      * WORKING-STORAGE: Local variables that persist during program execution
+      * Like instance variables in OOP or static variables in functions
            COPY BCHCON.
            COPY ERRHAND.
            
@@ -47,10 +53,14 @@
        01  WS-WORK-AREAS.
            05  WS-CURRENT-TIME       PIC X(26).
            05  WS-RECOVERY-MODE      PIC X(1).
+      * 88-level condition names work like boolean constants or enums
+      * Providing readable condition checking in modern languages
                88  WS-RECOVER-PROCESS  VALUE 'P'.
                88  WS-RECOVER-SEQUENCE VALUE 'S'.
                88  WS-RECOVER-ALL      VALUE 'A'.
            05  WS-RECOVERY-ACTION    PIC X(1).
+      * 88-level condition names work like boolean constants or enums
+      * Providing readable condition checking in modern languages
                88  WS-ACTION-RESTART   VALUE 'R'.
                88  WS-ACTION-BYPASS    VALUE 'B'.
                88  WS-ACTION-TERMINATE VALUE 'T'.
@@ -58,6 +68,8 @@
        LINKAGE SECTION.
        01  LS-RECOVERY-REQUEST.
            05  LS-FUNCTION          PIC X(4).
+      * 88-level condition names work like boolean constants or enums
+      * Providing readable condition checking in modern languages
                88  FUNC-INIT          VALUE 'INIT'.
                88  FUNC-RECV          VALUE 'RECV'.
                88  FUNC-TERM          VALUE 'TERM'.
@@ -66,18 +78,26 @@
            05  LS-RECOVERY-TYPE    PIC X(1).
            05  LS-RECOVERY-PARM    PIC X(50).
            05  LS-RETURN-CODE      PIC S9(4) COMP.
+      * COMP indicates binary storage format for efficient numeric processing
+      * Similar to native integer types in modern languages
        
        PROCEDURE DIVISION USING LS-RECOVERY-REQUEST.
        0000-MAIN.
+      * EVALUATE is COBOL's switch statement for handling multiple conditions
+      * Similar to switch/case in modern languages
            EVALUATE TRUE
                WHEN FUNC-INIT
+      * PERFORM statements are like function calls or subroutine invocations
                    PERFORM 1000-INITIALIZE-RECOVERY
                WHEN FUNC-RECV
+      * PERFORM statements are like function calls or subroutine invocations
                    PERFORM 2000-PROCESS-RECOVERY
                WHEN FUNC-TERM
+      * PERFORM statements are like function calls or subroutine invocations
                    PERFORM 3000-TERMINATE-RECOVERY
                WHEN OTHER
                    MOVE 'Invalid function code' TO ERR-TEXT
+      * PERFORM statements are like function calls or subroutine invocations
                    PERFORM 9000-ERROR-ROUTINE
            END-EVALUATE
            
@@ -86,24 +106,34 @@
            .
            
        1000-INITIALIZE-RECOVERY.
+      * PERFORM statements are like function calls or subroutine invocations
            PERFORM 1100-OPEN-FILES
+      * PERFORM statements are like function calls or subroutine invocations
            PERFORM 1200-VALIDATE-REQUEST
+      * PERFORM statements are like function calls or subroutine invocations
            PERFORM 1300-SET-RECOVERY-MODE
            .
            
        2000-PROCESS-RECOVERY.
+      * EVALUATE is COBOL's switch statement for handling multiple conditions
+      * Similar to switch/case in modern languages
            EVALUATE WS-RECOVERY-MODE
                WHEN 'P'
+      * PERFORM statements are like function calls or subroutine invocations
                    PERFORM 2100-RECOVER-PROCESS
                WHEN 'S'
+      * PERFORM statements are like function calls or subroutine invocations
                    PERFORM 2200-RECOVER-SEQUENCE
                WHEN 'A'
+      * PERFORM statements are like function calls or subroutine invocations
                    PERFORM 2300-RECOVER-ALL
            END-EVALUATE
            .
            
        3000-TERMINATE-RECOVERY.
+      * PERFORM statements are like function calls or subroutine invocations
            PERFORM 3100-UPDATE-FINAL-STATUS
+      * PERFORM statements are like function calls or subroutine invocations
            PERFORM 3200-CLOSE-FILES
            .
            
@@ -119,12 +149,14 @@
            OPEN I-O BATCH-CONTROL-FILE
            IF WS-BCT-STATUS NOT = '00'
                MOVE 'Error opening control file' TO ERR-TEXT
+      * PERFORM statements are like function calls or subroutine invocations
                PERFORM 9000-ERROR-ROUTINE
            END-IF
            
            OPEN INPUT PROCESS-SEQ-FILE
            IF WS-PSR-STATUS NOT = '00'
                MOVE 'Error opening sequence file' TO ERR-TEXT
+      * PERFORM statements are like function calls or subroutine invocations
                PERFORM 9000-ERROR-ROUTINE
            END-IF
            .
@@ -135,6 +167,8 @@
                PERFORM 9000-ERROR-ROUTINE
            END-IF
            
+      * EVALUATE is COBOL's switch statement for handling multiple conditions
+      * Similar to switch/case in modern languages
            EVALUATE LS-RECOVERY-TYPE
                WHEN 'P'
                WHEN 'S'
@@ -191,6 +225,8 @@
            .
            
        2120-EXECUTE-RECOVERY.
+      * EVALUATE is COBOL's switch statement for handling multiple conditions
+      * Similar to switch/case in modern languages
            EVALUATE TRUE
                WHEN WS-ACTION-RESTART
                    PERFORM 2121-RESTART-PROCESS

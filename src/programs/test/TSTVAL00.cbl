@@ -12,6 +12,8 @@
       * - Performance benchmarking                                   *
       *****************************************************************
        ENVIRONMENT DIVISION.
+      * ENVIRONMENT DIVISION: System and file configuration
+      * Similar to configuration files or environment setup in modern applications
        CONFIGURATION SECTION.
        SPECIAL-NAMES.
            CONSOLE IS CONS.
@@ -38,6 +40,8 @@
                FILE STATUS IS WS-RPT-STATUS.
 
        DATA DIVISION.
+      * DATA DIVISION: All variable and data structure declarations
+      * Similar to class properties or struct definitions in modern languages
        FILE SECTION.
        FD  TEST-CASES
            RECORDING MODE IS F
@@ -64,6 +68,8 @@
        01  REPORT-RECORD          PIC X(132).
 
        WORKING-STORAGE SECTION.
+      * WORKING-STORAGE: Local variables that persist during program execution
+      * Like instance variables in OOP or static variables in functions
            COPY RTNCODE.
            COPY ERRHAND.
 
@@ -81,6 +87,8 @@
 
        01  WS-PROCESSING-FLAGS.
            05  WS-END-OF-TESTS      PIC X VALUE 'N'.
+      * 88-level condition names work like boolean constants or enums
+      * in modern languages, providing readable condition checking
                88  END-OF-TESTS     VALUE 'Y'.
            05  WS-TEST-PASSED       PIC X VALUE 'N'.
                88  TEST-PASSED      VALUE 'Y'.
@@ -125,13 +133,18 @@
            05  FILLER               PIC X(40) VALUE SPACES.
 
        PROCEDURE DIVISION.
+      * PROCEDURE DIVISION: Executable code section
+      * Similar to methods, functions, or main execution blocks in modern languages
        0000-MAIN.
+      * PERFORM statements are like function calls or subroutine invocations
+      * in modern languages - they execute named paragraphs
            PERFORM 1000-INITIALIZE
            PERFORM 2000-PROCESS
            PERFORM 3000-CLEANUP
            GOBACK.
 
        1000-INITIALIZE.
+      * PERFORM calls to execute initialization subroutines
            PERFORM 1100-OPEN-FILES
            PERFORM 1200-WRITE-HEADERS
            PERFORM 1300-INIT-METRICS.
@@ -141,6 +154,7 @@
            IF WS-TEST-STATUS NOT = '00'
                MOVE 'ERROR OPENING TEST CASES'
                  TO WS-ERROR-MESSAGE
+      * PERFORM error handler subroutine (like calling an exception handler)
                PERFORM 9999-ERROR-HANDLER
            END-IF
 
@@ -174,19 +188,25 @@
            ACCEPT WS-START-TIME FROM TIME.
 
        2000-PROCESS.
+      * PERFORM UNTIL: loop construct (like while loop in modern languages)
            PERFORM UNTIL END-OF-TESTS
                READ TEST-CASES
                    AT END
                        SET END-OF-TESTS TO TRUE
                    NOT AT END
+      * PERFORM test execution subroutine for each test case
                        PERFORM 2100-EXECUTE-TEST
                END-READ
            END-PERFORM
+      * PERFORM summary writing subroutine
            PERFORM 2900-WRITE-SUMMARY.
 
        2100-EXECUTE-TEST.
+      * EVALUATE is COBOL's switch statement for handling multiple conditions
+      * Similar to switch/case in modern languages
            EVALUATE TEST-TYPE
                WHEN WS-FUNCTIONAL
+      * PERFORM specific test type subroutines based on test category
                    PERFORM 2200-RUN-FUNCTIONAL-TEST
                WHEN WS-INTEGRATION
                    PERFORM 2300-RUN-INTEGRATION-TEST
@@ -199,6 +219,7 @@
                      TO WS-ERROR-MESSAGE
                    PERFORM 9999-ERROR-HANDLER
            END-EVALUATE
+      * PERFORM post-test processing subroutines
            PERFORM 2600-VALIDATE-RESULTS
            PERFORM 2700-UPDATE-METRICS
            PERFORM 2800-WRITE-TEST-DETAIL.
@@ -222,4 +243,4 @@
        9999-ERROR-HANDLER.
            DISPLAY WS-ERROR-MESSAGE UPON CONS
            MOVE 12 TO RETURN-CODE
-           GOBACK. 
+           GOBACK.                

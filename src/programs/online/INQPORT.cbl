@@ -8,9 +8,15 @@
       *****************************************************************
        
        ENVIRONMENT DIVISION.
+      * ENVIRONMENT DIVISION: System and file configuration
+      * Similar to configuration files or environment setup in modern applications
        
        DATA DIVISION.
+      * DATA DIVISION: All variable and data structure declarations
+      * Similar to class properties or struct definitions in modern languages
        WORKING-STORAGE SECTION.
+      * WORKING-STORAGE: Local variables that persist during program execution
+      * Like instance variables in OOP or static variables in functions
        01  WS-COMMAREA.
            COPY INQCOM.
            
@@ -18,11 +24,17 @@
            COPY POSREC.
            
        01  WS-DB2-POSITION.
+      * EXEC SQL: Embedded SQL statements for database operations
+      * Similar to SQL queries in modern database frameworks
            EXEC SQL INCLUDE SQLPOS END-EXEC.
            
        01  WS-FLAGS.
+      * PIC S9(8) COMP: Signed 32-bit binary integer for efficient processing
+      * COMP indicates binary storage format, similar to native int types in modern languages
            05 WS-RESPONSE-CODE        PIC S9(8) COMP.
            05 WS-POSITION-FOUND       PIC X VALUE 'N'.
+      * 88-level condition names work like boolean constants or enums in modern languages
+      * Provide readable condition checking instead of comparing values directly
               88 POSITION-EXISTS           VALUE 'Y'.
               88 NO-POSITION               VALUE 'N'.
               
@@ -38,6 +50,10 @@
            COPY INQCOM.
            
        PROCEDURE DIVISION.
+      * PROCEDURE DIVISION: Executable code section
+      * Similar to methods, functions, or main execution blocks in modern languages
+      * PERFORM statements are like function calls or subroutine invocations in modern languages
+      * THRU indicates a range of paragraphs to execute (from start paragraph through exit paragraph)
            PERFORM P100-INIT-PROGRAM
               THRU P100-EXIT.
               
@@ -52,12 +68,16 @@
                  THRU P900-EXIT
            END-IF.
               
+      * EXEC CICS: Embedded CICS commands for mainframe transaction processing
+      * Similar to API calls in modern applications - returns control to CICS
            EXEC CICS RETURN END-EXEC.
            
        P100-INIT-PROGRAM.
            MOVE LOW-VALUES TO WS-POSITION-RECORD
            MOVE DFHCOMMAREA TO WS-COMMAREA.
            
+      * EXEC CICS: Embedded CICS commands for mainframe transaction processing
+      * HANDLE CONDITION: Set up error handling routines (like try/catch blocks)
            EXEC CICS HANDLE CONDITION
                      ERROR(P999-ERROR-ROUTINE)
                      NOTFND(P900-NOT-FOUND)
@@ -69,6 +89,8 @@
            MOVE WS-COMMAREA-ACCOUNT-NO 
              TO POSITION-ACCOUNT OF WS-POSITION-RECORD.
              
+      * EXEC CICS: Embedded CICS commands for mainframe transaction processing
+      * READ FILE: Read record from VSAM file (like database query or file I/O)
            EXEC CICS READ FILE('POSFILE')
                      INTO(WS-POSITION-RECORD)
                      RIDFLD(POSITION-ACCOUNT OF WS-POSITION-RECORD)
@@ -84,6 +106,8 @@
            EXIT.
            
        P300-FORMAT-DISPLAY.
+      * EXEC CICS: Embedded CICS commands for mainframe transaction processing
+      * SEND MAP: Display screen map to user (like rendering a web page or UI form)
            EXEC CICS SEND MAP('POSMAP')
                      MAPSET('INQSET')
                      FROM(WS-POSITION-RECORD)

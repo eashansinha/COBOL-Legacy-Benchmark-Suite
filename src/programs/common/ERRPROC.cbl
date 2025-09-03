@@ -8,6 +8,8 @@
        PROGRAM-ID. ERRPROC.
        
        ENVIRONMENT DIVISION.
+      * ENVIRONMENT DIVISION: System and file configuration
+      * Similar to configuration files or environment setup in modern applications
        CONFIGURATION SECTION.
        SOURCE-COMPUTER. IBM-ZOS.
        OBJECT-COMPUTER. IBM-ZOS.
@@ -20,6 +22,8 @@
                FILE STATUS IS WS-LOG-STATUS.
        
        DATA DIVISION.
+      * DATA DIVISION: All variable and data structure declarations
+      * Similar to class properties or struct definitions in modern languages
        FILE SECTION.
        FD  ERROR-LOG
            RECORDING MODE IS F
@@ -28,6 +32,8 @@
            05  LOG-DATA            PIC X(400).
        
        WORKING-STORAGE SECTION.
+      * WORKING-STORAGE: Local variables that persist during program execution
+      * Like instance variables in OOP or static variables in functions
            COPY ERRHAND.
            
        01  WS-WORK-AREAS.
@@ -40,12 +46,17 @@
            05  LS-CATEGORY        PIC X(2).
            05  LS-ERROR-CODE      PIC X(4).
            05  LS-SEVERITY        PIC S9(4) COMP.
+      * COMP indicates binary storage format for efficient numeric processing
+      * Similar to native integer types in modern languages
            05  LS-ERROR-TEXT      PIC X(80).
            05  LS-ERROR-DETAILS   PIC X(256).
            05  LS-RETURN-CODE     PIC S9(4) COMP.
+      * COMP indicates binary storage format for efficient numeric processing
+      * Similar to native integer types in modern languages
        
        PROCEDURE DIVISION USING LS-ERROR-REQUEST.
        0000-MAIN.
+      * PERFORM statements are like function calls or subroutine invocations
            PERFORM 1000-INITIALIZE
            PERFORM 2000-PROCESS-ERROR
            PERFORM 3000-TERMINATE
@@ -74,6 +85,7 @@
            MOVE LS-ERROR-TEXT TO ERR-TEXT
            MOVE LS-ERROR-DETAILS TO ERR-DETAILS
            
+      * PERFORM statements are like function calls or subroutine invocations
            PERFORM 2100-WRITE-LOG
            PERFORM 2200-DISPLAY-ERROR
            
@@ -104,4 +116,4 @@
            
        3000-TERMINATE.
            CLOSE ERROR-LOG
-           . 
+           .          

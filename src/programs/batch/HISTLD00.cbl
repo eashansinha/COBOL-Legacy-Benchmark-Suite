@@ -3,17 +3,34 @@
       * Description: Position History DB2 Load Program
       * Version: 1.0
       * Date: 2024
+      *
+      * COBOL PROGRAM STRUCTURE FOR MODERN DEVELOPERS:
+      * This is a batch processing program that reads transaction history
+      * files and loads them into DB2 database tables. It demonstrates:
+      * - File I/O with VSAM indexed files (mainframe file system)
+      * - Embedded SQL for database operations
+      * - Checkpoint/restart processing for batch jobs
+      * - Error handling and transaction control
       *================================================================*
        IDENTIFICATION DIVISION.
        PROGRAM-ID. HISTLD00.
        
        ENVIRONMENT DIVISION.
+      * ENVIRONMENT DIVISION: System and file configuration
+      * Like database connection strings and file paths in modern apps
        CONFIGURATION SECTION.
        SOURCE-COMPUTER. IBM-ZOS.
        OBJECT-COMPUTER. IBM-ZOS.
        
        INPUT-OUTPUT SECTION.
+      * FILE-CONTROL: Defines file access methods and properties
+      * Similar to configuring database connections or file streams
        FILE-CONTROL.
+      * VSAM indexed file definition (mainframe high-performance file system)
+      * ORGANIZATION IS INDEXED: Like a database table with primary key
+      * ACCESS MODE IS SEQUENTIAL: Reading records in key order
+      * RECORD KEY: Primary key field for the file
+      * FILE STATUS: Return code for file operations (like exception handling)
            SELECT TRANSACTION-HISTORY
                ASSIGN TO TRANHIST
                ORGANIZATION IS INDEXED
@@ -29,28 +46,37 @@
                FILE STATUS IS WS-BCT-STATUS.
        
        DATA DIVISION.
+      * DATA DIVISION: All data structure definitions
        FILE SECTION.
+      * FILE SECTION: Describes the structure of external files
+      * FD = File Description (like defining a table schema)
        FD  TRANSACTION-HISTORY.
-           COPY HISTREC.
+           COPY HISTREC.                   
        
        FD  BATCH-CONTROL-FILE.
-           COPY BCHCTL.
+           COPY BCHCTL.                    
        
        WORKING-STORAGE SECTION.
+      * WORKING-STORAGE: Program variables (like local variables in functions)
+      * DB2 embedded SQL declarations
+      * DECLARE SECTION: Variables that can be used in SQL statements
+      * Similar to preparing variables for database operations
            EXEC SQL BEGIN DECLARE SECTION END-EXEC.
-           COPY DBTBLS.
+           COPY DBTBLS.                    
            EXEC SQL END DECLARE SECTION END-EXEC.
            
-           COPY SQLCA.
-           COPY DBPROC.
-           COPY ERRHAND.
-           COPY BCHCON.
+           COPY SQLCA.                     
+           COPY DBPROC.                    
+           COPY ERRHAND.                   
+           COPY BCHCON.                    
            
        01  WS-FILE-STATUS.
            05  WS-TH-STATUS          PIC X(2).
            05  WS-BCT-STATUS         PIC X(2).
            
        01  WS-COUNTERS.
+      * Processing counters - PIC S9(9) COMP = signed 32-bit binary integer
+      * COMP = binary storage (more efficient than display format)
            05  WS-RECORDS-READ       PIC S9(9) COMP VALUE 0.
            05  WS-RECORDS-WRITTEN    PIC S9(9) COMP VALUE 0.
            05  WS-ERROR-COUNT        PIC S9(9) COMP VALUE 0.
@@ -59,20 +85,27 @@
        01  WS-COMMIT-THRESHOLD       PIC S9(4) COMP VALUE 1000.
        
        01  WS-SWITCHES.
+      * Boolean flags using 88-level condition names
+      * 88-levels work like boolean constants or enums
            05  WS-END-OF-FILE-SW     PIC X(1) VALUE 'N'.
-               88  END-OF-FILE         VALUE 'Y'.
-               88  MORE-RECORDS        VALUE 'N'.
+               88  END-OF-FILE         VALUE 'Y'.    
+               88  MORE-RECORDS        VALUE 'N'.    
                
        PROCEDURE DIVISION.
+      * PROCEDURE DIVISION: Executable code section
        0000-MAIN.
+      * Main processing logic - like main() method in other languages
            PERFORM 1000-INITIALIZE
            
+      * Main processing loop - like while loop in modern languages
+      * PERFORM UNTIL = while loop with condition
            PERFORM 2000-PROCESS
                UNTIL END-OF-FILE
                OR WS-ERROR-COUNT > 100
            
            PERFORM 3000-TERMINATE
            
+      * Set return code for job scheduler (like exit code)
            MOVE WS-ERROR-COUNT TO RETURN-CODE
            GOBACK
            .
@@ -141,8 +174,11 @@
            .
            
        2200-LOAD-TO-DB2.
+      * Map file record to database record and insert
+      * INITIALIZE: Set all fields to default values (like memset or Object.clear())
            INITIALIZE POSHIST-RECORD
            
+      * Map fields from file record to database record (like object mapping)
            MOVE TH-ACCOUNT-NO    TO PH-ACCOUNT-NO
            MOVE TH-PORTFOLIO-ID  TO PH-PORTFOLIO-ID
            MOVE TH-TRANS-DATE    TO PH-TRANS-DATE
@@ -157,16 +193,20 @@
            MOVE TH-COST-BASIS    TO PH-COST-BASIS
            MOVE TH-GAIN-LOSS     TO PH-GAIN-LOSS
            
+      * Embedded SQL INSERT statement
+      * Colon prefix (:) indicates COBOL variable in SQL
            EXEC SQL
                INSERT INTO POSHIST
                VALUES (:POSHIST-RECORD)
            END-EXEC
            
+      * Check SQL return code (like checking database operation results)
+      * SQLCODE = 0: Success, -803: Duplicate key, others: errors
            IF SQLCODE = 0
                ADD 1 TO WS-RECORDS-WRITTEN
            ELSE
                IF SQLCODE = -803
-                   CONTINUE
+                   CONTINUE                
                ELSE
                    ADD 1 TO WS-ERROR-COUNT
                    PERFORM DB2-ERROR-ROUTINE
@@ -175,6 +215,8 @@
            .
            
        2300-CHECK-COMMIT.
+      * Database transaction control - commit every N records for performance
+      * Similar to batch processing with periodic commits in modern apps
            ADD 1 TO WS-COMMIT-COUNT
            
            IF WS-COMMIT-COUNT >= WS-COMMIT-THRESHOLD
@@ -184,6 +226,7 @@
                
                MOVE 0 TO WS-COMMIT-COUNT
                
+      * Update checkpoint for restart capability
                PERFORM 2310-UPDATE-CHECKPOINT
            END-IF
            .

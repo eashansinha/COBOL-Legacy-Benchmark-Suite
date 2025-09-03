@@ -13,6 +13,8 @@
        PROGRAM-ID. PORTREAD.
        
        ENVIRONMENT DIVISION.
+      * ENVIRONMENT DIVISION: Defines system configuration
+      * Similar to configuration files or environment setup in modern applications
        CONFIGURATION SECTION.
        SOURCE-COMPUTER. IBM-ZOS.
        OBJECT-COMPUTER. IBM-ZOS.
@@ -27,11 +29,15 @@
                FILE STATUS IS WS-FILE-STATUS.
        
        DATA DIVISION.
+      * DATA DIVISION: All variable and data structure declarations
+      * Similar to class properties or struct definitions in modern languages
        FILE SECTION.
        FD  PORTFOLIO-FILE.
            COPY PORTFLIO.
        
        WORKING-STORAGE SECTION.
+      * WORKING-STORAGE: Local variables that persist during program execution
+      * Like instance variables in OOP or static variables in functions
       *----------------------------------------------------------------*
       * Constants and switches
       *----------------------------------------------------------------*
@@ -42,11 +48,15 @@
            
        01  WS-SWITCHES.
            05  WS-FILE-STATUS      PIC X(02).
+      * 88-level condition names work like boolean constants or enums
+      * in modern languages, providing readable condition checking
                88  WS-SUCCESS-STATUS     VALUE '00'.
                88  WS-EOF-STATUS        VALUE '10'.
                88  WS-REC-NOT-FND       VALUE '23'.
            
            05  WS-END-OF-FILE-SW   PIC X     VALUE 'N'.
+      * 88-level condition names work like boolean constants or enums
+      * in modern languages, providing readable condition checking
                88  END-OF-FILE              VALUE 'Y'.
                88  NOT-END-OF-FILE          VALUE 'N'.
            
@@ -58,10 +68,14 @@
            05  WS-RETURN-CODE      PIC S9(4) VALUE +0.
            
        PROCEDURE DIVISION.
+      * PROCEDURE DIVISION: Contains the executable code section
+      * Similar to methods, functions, or main execution blocks in modern languages
       *----------------------------------------------------------------*
       * Main process
       *----------------------------------------------------------------*
        0000-MAIN.
+      * PERFORM statements are like function calls or subroutine invocations
+      * in modern languages - they execute named paragraphs
            PERFORM 1000-INITIALIZE
            
            PERFORM 2000-PROCESS
@@ -78,6 +92,7 @@
            IF NOT WS-SUCCESS-STATUS
               DISPLAY 'Error opening file: ' WS-FILE-STATUS
               MOVE WS-ERROR TO WS-RETURN-CODE
+      * PERFORM: Call termination routine (like calling a cleanup function)
               PERFORM 3000-TERMINATE
            END-IF
            .
@@ -88,6 +103,7 @@
                    SET END-OF-FILE TO TRUE
                NOT AT END
                    ADD 1 TO WS-RECORD-COUNT
+      * PERFORM: Call display routine (like calling a display function)
                    PERFORM 2100-DISPLAY-RECORD
            END-READ
            .
@@ -108,4 +124,4 @@
            DISPLAY 'Total Records Read: ' WS-RECORD-COUNT
            
            MOVE WS-RETURN-CODE TO RETURN-CODE
-           . 
+           .            

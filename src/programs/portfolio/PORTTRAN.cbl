@@ -8,6 +8,8 @@
        PROGRAM-ID. PORTTRAN.
        
        ENVIRONMENT DIVISION.
+      * ENVIRONMENT DIVISION: Defines system configuration
+      * Similar to configuration files or environment setup in modern applications
        CONFIGURATION SECTION.
        SOURCE-COMPUTER. IBM-ZOS.
        OBJECT-COMPUTER. IBM-ZOS.
@@ -28,6 +30,8 @@
                FILE STATUS IS WS-PORT-STATUS.
        
        DATA DIVISION.
+      * DATA DIVISION: Contains all variable and data structure declarations
+      * Similar to class properties or struct definitions in modern languages
        FILE SECTION.
        FD  TRANSACTION-FILE
            RECORDING MODE IS F
@@ -40,6 +44,8 @@
        COPY PORTREC.
        
        WORKING-STORAGE SECTION.
+      * WORKING-STORAGE: Local variables that persist during program execution
+      * Like instance variables in OOP or static variables in functions
            COPY ERRHAND.
            COPY AUDITLOG.
            
@@ -48,24 +54,33 @@
            05  WS-PORT-STATUS      PIC X(2).
            
        01  WS-COUNTERS.
+      * COMP indicates binary storage format for efficient numeric processing
+      * Similar to native integer types in modern languages
            05  WS-READ-COUNT       PIC 9(8) COMP.
            05  WS-PROCESS-COUNT    PIC 9(8) COMP.
            05  WS-ERROR-COUNT      PIC 9(8) COMP.
            
        01  WS-EOF-FLAG            PIC X(1).
+      * 88-level condition names work like boolean constants or enums
+      * in modern languages, providing readable condition checking
            88  END-OF-FILE          VALUE 'Y'.
            88  MORE-RECORDS         VALUE 'N'.
            
        PROCEDURE DIVISION.
+      * PROCEDURE DIVISION: Contains the executable code section
+      * Similar to methods, functions, or main execution blocks in modern languages
        0000-MAIN.
+      * PERFORM statements are like function calls or subroutine invocations in modern languages
            PERFORM 1000-INITIALIZE
            
            IF WS-TRAN-STATUS = '00'
+      * PERFORM with UNTIL: like a while loop with function calls
                PERFORM 2000-PROCESS-TRANSACTIONS
                    UNTIL END-OF-FILE
                    OR WS-ERROR-COUNT > 100
            END-IF
            
+      * PERFORM: Call cleanup routine (like calling a cleanup function)
            PERFORM 3000-TERMINATE
            
            GOBACK
@@ -79,12 +94,14 @@
            OPEN INPUT TRANSACTION-FILE
            IF WS-TRAN-STATUS NOT = '00'
                MOVE 'Error opening transaction file' TO ERR-TEXT
+      * PERFORM: Call error handling routine (like calling an exception handler)
                PERFORM 9000-ERROR-ROUTINE
            END-IF
            
            OPEN I-O PORTFOLIO-FILE
            IF WS-PORT-STATUS NOT = '00'
                MOVE 'Error opening portfolio file' TO ERR-TEXT
+      * PERFORM: Call error handling routine (like calling an exception handler)
                PERFORM 9000-ERROR-ROUTINE
            END-IF
            .
@@ -95,6 +112,7 @@
                    SET END-OF-FILE TO TRUE
                NOT AT END
                    ADD 1 TO WS-READ-COUNT
+      * PERFORM: Call validation subroutine (like calling a validation function)
                    PERFORM 2100-VALIDATE-TRANSACTION
            END-READ
            .
@@ -102,17 +120,21 @@
        2100-VALIDATE-TRANSACTION.
            MOVE SPACES TO ERR-TEXT
            
+      * PERFORM: Call portfolio validation (like calling a validation method)
            PERFORM 2110-CHECK-PORTFOLIO
            IF ERR-TEXT = SPACES
+      * PERFORM: Call transaction type validation
                PERFORM 2120-CHECK-TRANSACTION-TYPE
            END-IF
            IF ERR-TEXT = SPACES
+      * PERFORM: Call amount validation routine
                PERFORM 2130-CHECK-AMOUNTS
            END-IF
            
            IF ERR-TEXT = SPACES
                ADD 1 TO WS-PROCESS-COUNT
            ELSE
+      * PERFORM: Call error handling routine (like calling an exception handler)
                PERFORM 9000-ERROR-ROUTINE
            END-IF
            .
@@ -134,6 +156,8 @@
            .
            
        2120-CHECK-TRANSACTION-TYPE.
+      * EVALUATE is COBOL's switch statement for handling multiple conditions
+      * Similar to switch/case in modern languages
            EVALUATE TRN-TYPE
                WHEN 'BU'
                WHEN 'SL'
@@ -165,17 +189,24 @@
            .
            
        2200-UPDATE-POSITIONS.
+      * EVALUATE is COBOL's switch statement for handling multiple conditions
+      * Similar to switch/case in modern languages
            EVALUATE TRN-TYPE
                WHEN 'BU'
+      * PERFORM: Call buy transaction processor
                    PERFORM 2210-PROCESS-BUY
                WHEN 'SL'
+      * PERFORM: Call sell transaction processor
                    PERFORM 2220-PROCESS-SELL
                WHEN 'TR'
+      * PERFORM: Call transfer transaction processor
                    PERFORM 2230-PROCESS-TRANSFER
                WHEN 'FE'
+      * PERFORM: Call fee transaction processor
                    PERFORM 2240-PROCESS-FEE
            END-EVALUATE
            
+      * PERFORM: Call audit trail update routine
            PERFORM 2300-UPDATE-AUDIT-TRAIL
            .
            
@@ -184,7 +215,8 @@
            READ PORTFOLIO-FILE
                INVALID KEY
                    MOVE 'Portfolio not found for update' TO ERR-TEXT
-                   PERFORM 9000-ERROR-ROUTINE
+          * PERFORM: Call error handling routine (like calling an exception handler)
+               PERFORM 9000-ERROR-ROUTINE
                    EXIT PARAGRAPH
            END-READ
            
@@ -194,7 +226,8 @@
            REWRITE PORTFOLIO-RECORD
                INVALID KEY
                    MOVE 'Error updating portfolio' TO ERR-TEXT
-                   PERFORM 9000-ERROR-ROUTINE
+          * PERFORM: Call error handling routine (like calling an exception handler)
+               PERFORM 9000-ERROR-ROUTINE
            END-REWRITE
            .
            
@@ -203,12 +236,14 @@
            READ PORTFOLIO-FILE
                INVALID KEY
                    MOVE 'Portfolio not found for update' TO ERR-TEXT
-                   PERFORM 9000-ERROR-ROUTINE
+          * PERFORM: Call error handling routine (like calling an exception handler)
+               PERFORM 9000-ERROR-ROUTINE
                    EXIT PARAGRAPH
            END-READ
            
            IF PORT-TOTAL-UNITS < TRN-QUANTITY
                MOVE 'Insufficient units for sale' TO ERR-TEXT
+      * PERFORM: Call error handling routine (like calling an exception handler)
                PERFORM 9000-ERROR-ROUTINE
                EXIT PARAGRAPH
            END-IF
@@ -219,7 +254,8 @@
            REWRITE PORTFOLIO-RECORD
                INVALID KEY
                    MOVE 'Error updating portfolio' TO ERR-TEXT
-                   PERFORM 9000-ERROR-ROUTINE
+          * PERFORM: Call error handling routine (like calling an exception handler)
+               PERFORM 9000-ERROR-ROUTINE
            END-REWRITE
            .
            
@@ -233,7 +269,8 @@
            READ PORTFOLIO-FILE
                INVALID KEY
                    MOVE 'Portfolio not found for fee' TO ERR-TEXT
-                   PERFORM 9000-ERROR-ROUTINE
+          * PERFORM: Call error handling routine (like calling an exception handler)
+               PERFORM 9000-ERROR-ROUTINE
                    EXIT PARAGRAPH
            END-READ
            
@@ -242,7 +279,8 @@
            REWRITE PORTFOLIO-RECORD
                INVALID KEY
                    MOVE 'Error updating portfolio' TO ERR-TEXT
-                   PERFORM 9000-ERROR-ROUTINE
+          * PERFORM: Call error handling routine (like calling an exception handler)
+               PERFORM 9000-ERROR-ROUTINE
            END-REWRITE
            .
            
@@ -254,6 +292,8 @@
            MOVE FUNCTION USER-ID TO AUD-USER-ID
            MOVE 'TRAN'         TO AUD-TYPE
            
+      * EVALUATE is COBOL's switch statement for handling multiple conditions
+      * Similar to switch/case in modern languages
            EVALUATE TRN-TYPE
                WHEN 'BU'
                    MOVE 'CREATE  ' TO AUD-ACTION
@@ -286,6 +326,7 @@
                   TRN-QUANTITY   DELIMITED BY SIZE
              INTO AUD-MESSAGE
            
+      * PERFORM: Call audit record writer
            PERFORM 2310-WRITE-AUDIT-RECORD
            .
            
@@ -295,6 +336,7 @@
            
            IF RETURN-CODE NOT = ZERO
                MOVE 'Error writing audit record' TO ERR-TEXT
+      * PERFORM: Call error handling routine (like calling an exception handler)
                PERFORM 9000-ERROR-ROUTINE
            END-IF
            .
@@ -314,4 +356,4 @@
            MOVE 'PORTTRAN' TO ERR-PROGRAM
            
            CALL 'ERRPROC' USING ERR-MESSAGE
-           . 
+           .                  

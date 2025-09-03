@@ -13,6 +13,8 @@
        PROGRAM-ID. PORTUPDT.
        
        ENVIRONMENT DIVISION.
+      * ENVIRONMENT DIVISION: Defines system configuration
+      * Similar to configuration files or environment setup in modern applications
        CONFIGURATION SECTION.
        SOURCE-COMPUTER. IBM-ZOS.
        OBJECT-COMPUTER. IBM-ZOS.
@@ -32,6 +34,8 @@
                FILE STATUS IS WS-UPDT-STATUS.
        
        DATA DIVISION.
+      * DATA DIVISION: All variable and data structure declarations
+      * Similar to class properties or struct definitions in modern languages
        FILE SECTION.
        FD  PORTFOLIO-FILE.
            COPY PORTFLIO.
@@ -42,12 +46,16 @@
                10  UPDT-ID        PIC X(8).
                10  UPDT-ACCT-NO   PIC X(10).
            05  UPDT-ACTION        PIC X(1).
+      * 88-level condition names work like boolean constants or enums in modern languages
+      * providing readable condition checking
                88  UPDT-STATUS    VALUE 'S'.
                88  UPDT-VALUE     VALUE 'V'.
                88  UPDT-NAME      VALUE 'N'.
            05  UPDT-NEW-VALUE     PIC X(50).
            
        WORKING-STORAGE SECTION.
+      * WORKING-STORAGE: Local variables that persist during program execution
+      * Like instance variables in OOP or static variables in functions
       *----------------------------------------------------------------*
       * Constants and switches
       *----------------------------------------------------------------*
@@ -58,15 +66,21 @@
            
        01  WS-SWITCHES.
            05  WS-FILE-STATUS      PIC X(02).
+      * 88-level condition names work like boolean constants or enums in modern languages
+      * providing readable condition checking
                88  WS-SUCCESS-STATUS     VALUE '00'.
                88  WS-EOF-STATUS        VALUE '10'.
                88  WS-REC-NOT-FND       VALUE '23'.
            
            05  WS-UPDT-STATUS      PIC X(02).
+      * 88-level condition names work like boolean constants or enums in modern languages
+      * providing readable condition checking
                88  WS-UPDT-SUCCESS      VALUE '00'.
                88  WS-UPDT-EOF          VALUE '10'.
            
            05  WS-END-OF-FILE-SW   PIC X     VALUE 'N'.
+      * 88-level condition names work like boolean constants or enums in modern languages
+      * providing readable condition checking
                88  END-OF-FILE              VALUE 'Y'.
                88  NOT-END-OF-FILE          VALUE 'N'.
            
@@ -80,9 +94,13 @@
            05  WS-NUMERIC-WORK     PIC S9(13)V99.
            
        PROCEDURE DIVISION.
+      * PROCEDURE DIVISION: Contains the executable code section
+      * Similar to methods, functions, or main execution blocks in modern languages
        0000-MAIN.
+      * PERFORM statements are like function calls or subroutine invocations in modern languages
            PERFORM 1000-INITIALIZE
            
+      * PERFORM UNTIL: like a while loop in modern languages
            PERFORM 2000-PROCESS
               UNTIL END-OF-FILE
            
@@ -102,6 +120,7 @@
                       'PORT=' WS-FILE-STATUS
                       'UPDT=' WS-UPDT-STATUS
               MOVE WS-ERROR TO WS-RETURN-CODE
+      * PERFORM: function call to cleanup routine
               PERFORM 3000-TERMINATE
            END-IF
            .
@@ -111,6 +130,7 @@
                AT END
                    SET END-OF-FILE TO TRUE
                NOT AT END
+      * PERFORM: call subroutine to process the update record
                    PERFORM 2100-PROCESS-UPDATE
            END-READ
            .
@@ -121,6 +141,7 @@
            READ PORTFOLIO-FILE
            
            IF WS-SUCCESS-STATUS
+      * PERFORM: call subroutine to apply the update to the record
                PERFORM 2200-APPLY-UPDATE
            ELSE
                ADD 1 TO WS-ERROR-COUNT
@@ -129,6 +150,8 @@
            .
            
        2200-APPLY-UPDATE.
+      * EVALUATE is COBOL's switch statement for handling multiple conditions
+      * Similar to switch/case in modern languages
            EVALUATE TRUE
                WHEN UPDT-STATUS
                    MOVE UPDT-NEW-VALUE TO PORT-STATUS

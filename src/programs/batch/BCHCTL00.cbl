@@ -8,6 +8,8 @@
        PROGRAM-ID. BCHCTL00.
        
        ENVIRONMENT DIVISION.
+      * ENVIRONMENT DIVISION: Defines system configuration
+      * Similar to configuration files or environment setup in modern applications
        CONFIGURATION SECTION.
        SOURCE-COMPUTER. IBM-ZOS.
        OBJECT-COMPUTER. IBM-ZOS.
@@ -22,11 +24,15 @@
                FILE STATUS IS WS-BCT-STATUS.
        
        DATA DIVISION.
+      * DATA DIVISION: All variable and data structure declarations
+      * Similar to class properties or struct definitions in modern languages
        FILE SECTION.
        FD  BATCH-CONTROL-FILE.
            COPY BCHCTL.
        
        WORKING-STORAGE SECTION.
+      * WORKING-STORAGE: Local variables that persist during program execution
+      * Like instance variables in OOP or static variables in functions
            COPY BCHCON.
            COPY ERRHAND.
            
@@ -36,9 +42,12 @@
        01  WS-WORK-AREAS.
            05  WS-CURRENT-TIME       PIC X(26).
            05  WS-PREREQ-MET         PIC X(1).
+      * 88-level condition names work like boolean constants or enums
+      * Providing readable condition checking in modern language style
                88  PREREQS-SATISFIED    VALUE 'Y'.
                88  PREREQS-PENDING      VALUE 'N'.
            05  WS-PROCESS-MODE       PIC X(1).
+      * 88-level condition names for process modes (like enum values)
                88  MODE-INITIALIZE      VALUE 'I'.
                88  MODE-CHECK-PREREQ    VALUE 'C'.
                88  MODE-UPDATE-STATUS   VALUE 'U'.
@@ -47,6 +56,8 @@
        LINKAGE SECTION.
        01  LS-CONTROL-REQUEST.
            05  LS-FUNCTION          PIC X(4).
+      * 88-level condition names work like boolean constants or enums
+      * Providing readable condition checking for function types
                88  FUNC-INIT          VALUE 'INIT'.
                88  FUNC-CHEK          VALUE 'CHEK'.
                88  FUNC-UPDT          VALUE 'UPDT'.
@@ -55,24 +66,33 @@
            05  LS-PROCESS-DATE     PIC X(8).
            05  LS-SEQUENCE-NO      PIC 9(4).
            05  LS-RETURN-CODE      PIC S9(4) COMP.
+      * COMP indicates binary storage format for efficient numeric processing
+      * Similar to native integer types in modern languages
        
        PROCEDURE DIVISION USING LS-CONTROL-REQUEST.
        0000-MAIN.
+      * EVALUATE is COBOL's switch statement for handling multiple conditions
+      * Similar to switch/case in modern languages
            EVALUATE TRUE
                WHEN FUNC-INIT
                    SET MODE-INITIALIZE TO TRUE
+      * PERFORM statements are like function calls or subroutine invocations
                    PERFORM 1000-PROCESS-INITIALIZE
                WHEN FUNC-CHEK
                    SET MODE-CHECK-PREREQ TO TRUE
+      * PERFORM statements are like function calls or subroutine invocations
                    PERFORM 2000-CHECK-PREREQUISITES
                WHEN FUNC-UPDT
                    SET MODE-UPDATE-STATUS TO TRUE
+      * PERFORM statements are like function calls or subroutine invocations
                    PERFORM 3000-UPDATE-STATUS
                WHEN FUNC-TERM
                    SET MODE-FINALIZE TO TRUE
+      * PERFORM statements are like function calls or subroutine invocations
                    PERFORM 4000-PROCESS-TERMINATE
                WHEN OTHER
                    MOVE 'Invalid function code' TO ERR-TEXT
+      * PERFORM statements are like function calls or subroutine invocations
                    PERFORM 9000-ERROR-ROUTINE
            END-EVALUATE
            
@@ -81,6 +101,7 @@
            .
            
        1000-PROCESS-INITIALIZE.
+      * PERFORM statements are like function calls or subroutine invocations
            PERFORM 1100-OPEN-FILES
            PERFORM 1200-READ-CONTROL-RECORD
            PERFORM 1300-VALIDATE-PROCESS
@@ -88,6 +109,7 @@
            .
            
        2000-CHECK-PREREQUISITES.
+      * PERFORM statements are like function calls or subroutine invocations
            PERFORM 2100-READ-CONTROL-RECORD
            PERFORM 2200-CHECK-DEPENDENCIES
            IF PREREQS-SATISFIED
@@ -98,12 +120,14 @@
            .
            
        3000-UPDATE-STATUS.
+      * PERFORM statements are like function calls or subroutine invocations
            PERFORM 3100-READ-CONTROL-RECORD
            PERFORM 3200-UPDATE-PROCESS-STATUS
            PERFORM 3300-WRITE-CONTROL-RECORD
            .
            
        4000-PROCESS-TERMINATE.
+      * PERFORM statements are like function calls or subroutine invocations
            PERFORM 4100-UPDATE-COMPLETION
            PERFORM 4200-CLOSE-FILES
            .

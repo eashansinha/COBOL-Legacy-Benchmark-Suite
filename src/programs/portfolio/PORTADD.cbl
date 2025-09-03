@@ -13,6 +13,8 @@
        PROGRAM-ID. PORTADD.
        
        ENVIRONMENT DIVISION.
+      * ENVIRONMENT DIVISION: Defines system configuration
+      * Similar to configuration files or environment setup in modern applications
        CONFIGURATION SECTION.
        SOURCE-COMPUTER. IBM-ZOS.
        OBJECT-COMPUTER. IBM-ZOS.
@@ -32,6 +34,8 @@
                FILE STATUS IS WS-INPUT-STATUS.
        
        DATA DIVISION.
+      * DATA DIVISION: All variable and data structure declarations
+      * Similar to class properties or struct definitions in modern languages
        FILE SECTION.
        FD  PORTFOLIO-FILE.
            COPY PORTFLIO.
@@ -40,6 +44,8 @@
            COPY PORTFLIO.
        
        WORKING-STORAGE SECTION.
+      * WORKING-STORAGE: Local variables that persist during program execution
+      * Like instance variables in OOP or static variables in functions
       *----------------------------------------------------------------*
       * Constants and switches
       *----------------------------------------------------------------*
@@ -50,15 +56,19 @@
            
        01  WS-SWITCHES.
            05  WS-FILE-STATUS      PIC X(02).
+      * 88-level condition names work like boolean constants or enums in modern languages
+      * providing readable condition checking for file operation results
                88  WS-SUCCESS-STATUS     VALUE '00'.
                88  WS-DUP-STATUS         VALUE '22'.
                88  WS-EOF-STATUS         VALUE '10'.
            
            05  WS-INPUT-STATUS     PIC X(02).
+      * 88-level condition names for input file status checking
                88  WS-INPUT-SUCCESS      VALUE '00'.
                88  WS-INPUT-EOF          VALUE '10'.
            
            05  WS-END-OF-FILE-SW   PIC X     VALUE 'N'.
+      * 88-level condition names work like boolean flags for end-of-file processing
                88  END-OF-FILE              VALUE 'Y'.
                88  NOT-END-OF-FILE          VALUE 'N'.
            
@@ -73,7 +83,10 @@
            05  WS-CURRENT-DATE     PIC 9(8).
            
        PROCEDURE DIVISION.
+      * PROCEDURE DIVISION: Executable code section
+      * Similar to methods, functions, or main execution blocks in modern languages
        0000-MAIN.
+      * PERFORM statements are like function calls or subroutine invocations in modern languages
            PERFORM 1000-INITIALIZE
            
            PERFORM 2000-PROCESS
@@ -97,6 +110,7 @@
                       'PORT=' WS-FILE-STATUS
                       'INPT=' WS-INPUT-STATUS
               MOVE WS-ERROR TO WS-RETURN-CODE
+      * PERFORM: Call termination routine (like calling a cleanup function)
               PERFORM 3000-TERMINATE
            END-IF
            .
@@ -106,6 +120,7 @@
                AT END
                    SET END-OF-FILE TO TRUE
                NOT AT END
+      * PERFORM: Call validation and add routine (like calling a processing function)
                    PERFORM 2100-VALIDATE-AND-ADD
            END-READ
            .
@@ -124,6 +139,8 @@
            
            WRITE PORT-RECORD
            
+      * EVALUATE is COBOL's switch statement for handling multiple conditions
+      * Similar to switch/case in modern languages
            EVALUATE TRUE
                WHEN WS-SUCCESS-STATUS
                    ADD 1 TO WS-ADD-COUNT

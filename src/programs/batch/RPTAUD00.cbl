@@ -12,6 +12,8 @@
       * - Control verification                                        *
       *****************************************************************
        ENVIRONMENT DIVISION.
+      * ENVIRONMENT DIVISION: System and file configuration
+      * Similar to configuration files or environment setup in modern applications
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT AUDIT-FILE ASSIGN TO AUDITLOG
@@ -31,6 +33,8 @@
                FILE STATUS IS WS-REPORT-STATUS.
 
        DATA DIVISION.
+      * DATA DIVISION: All variable and data structure declarations
+      * Similar to class properties or struct definitions in modern languages
        FILE SECTION.
            COPY AUDITLOG.
            COPY ERRHAND.
@@ -41,6 +45,8 @@
        01  REPORT-RECORD             PIC X(132).
 
        WORKING-STORAGE SECTION.
+      * WORKING-STORAGE: Local variables that persist during program execution
+      * Like instance variables in OOP or static variables in functions
            COPY RTNCODE.
 
        01  WS-FILE-STATUS.
@@ -80,13 +86,17 @@
            05  WS-ERR-MESSAGE       PIC X(80).
 
        PROCEDURE DIVISION.
+      * PROCEDURE DIVISION: Executable code section
+      * Similar to methods, functions, or main execution blocks in modern languages
        0000-MAIN.
+      * PERFORM statements are like function calls in modern languages
            PERFORM 1000-INITIALIZE
            PERFORM 2000-PROCESS-REPORT
            PERFORM 3000-CLEANUP
            GOBACK.
 
        1000-INITIALIZE.
+      * Call subroutines to initialize the program
            PERFORM 1100-OPEN-FILES
            PERFORM 1200-WRITE-HEADERS.
 
@@ -95,6 +105,7 @@
            IF WS-AUDIT-STATUS NOT = '00'
                MOVE 'ERROR OPENING AUDIT FILE'
                  TO WS-ERROR-MESSAGE
+      * Call error handling subroutine
                PERFORM 9999-ERROR-HANDLER
            END-IF
 
@@ -119,19 +130,23 @@
            WRITE REPORT-RECORD FROM WS-HEADER3.
 
        2000-PROCESS-REPORT.
+      * Main report processing - call processing subroutines
            PERFORM 2100-PROCESS-AUDIT-TRAIL
            PERFORM 2200-PROCESS-ERROR-LOG
            PERFORM 2300-WRITE-SUMMARY.
 
        2100-PROCESS-AUDIT-TRAIL.
+      * Process audit trail data
            PERFORM 2110-READ-AUDIT-RECORDS
            PERFORM 2120-SUMMARIZE-AUDIT.
 
        2200-PROCESS-ERROR-LOG.
+      * Process error log data
            PERFORM 2210-READ-ERROR-RECORDS
            PERFORM 2220-SUMMARIZE-ERRORS.
 
        2300-WRITE-SUMMARY.
+      * Write summary sections to report
            PERFORM 2310-WRITE-AUDIT-SUMMARY
            PERFORM 2320-WRITE-ERROR-SUMMARY
            PERFORM 2330-WRITE-CONTROL-SUMMARY.

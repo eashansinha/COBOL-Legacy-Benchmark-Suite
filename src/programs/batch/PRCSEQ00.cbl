@@ -8,6 +8,8 @@
        PROGRAM-ID. PRCSEQ00.
        
        ENVIRONMENT DIVISION.
+      * ENVIRONMENT DIVISION: Defines system configuration
+      * Similar to configuration files or environment setup in modern applications
        CONFIGURATION SECTION.
        SOURCE-COMPUTER. IBM-ZOS.
        OBJECT-COMPUTER. IBM-ZOS.
@@ -29,6 +31,8 @@
                FILE STATUS IS WS-BCT-STATUS.
        
        DATA DIVISION.
+      * DATA DIVISION: Contains all variable and data structure declarations
+      * Similar to class properties or struct definitions in modern languages
        FILE SECTION.
        FD  PROCESS-SEQ-FILE.
            COPY PRCSEQ.
@@ -37,6 +41,8 @@
            COPY BCHCTL.
        
        WORKING-STORAGE SECTION.
+      * WORKING-STORAGE: Local variables that persist during program execution
+      * Like instance variables in OOP or static variables in functions
            COPY BCHCON.
            COPY ERRHAND.
            
@@ -46,6 +52,8 @@
            
        01  WS-WORK-AREAS.
            05  WS-CURRENT-TIME       PIC X(26).
+      * COMP indicates binary storage format for efficient numeric processing
+      * Similar to native integer types in modern languages
            05  WS-SEQUENCE-IX        PIC 9(4) COMP.
            05  WS-PROCESS-COUNT      PIC 9(4) COMP.
            05  WS-ACTIVE-COUNT       PIC 9(4) COMP.
@@ -55,6 +63,7 @@
            05  WS-PROC-ENTRY OCCURS 100 TIMES
                             INDEXED BY WS-PROC-IX.
                10  WS-PROC-ID        PIC X(8).
+      * COMP: Binary storage for efficient processing
                10  WS-PROC-SEQ       PIC 9(4) COMP.
                10  WS-PROC-STATUS    PIC X(1).
                10  WS-PROC-RC        PIC S9(4) COMP.
@@ -62,6 +71,8 @@
        LINKAGE SECTION.
        01  LS-SEQUENCE-REQUEST.
            05  LS-FUNCTION          PIC X(4).
+      * 88-level condition names work like boolean constants or enums in modern languages
+      * Providing readable condition checking instead of comparing literal values
                88  FUNC-INIT          VALUE 'INIT'.
                88  FUNC-NEXT          VALUE 'NEXT'.
                88  FUNC-STAT          VALUE 'STAT'.
@@ -69,12 +80,16 @@
            05  LS-PROCESS-DATE     PIC X(8).
            05  LS-SEQUENCE-TYPE    PIC X(3).
            05  LS-NEXT-PROCESS     PIC X(8).
+      * COMP: Binary format for return codes (like int in modern languages)
            05  LS-RETURN-CODE      PIC S9(4) COMP.
        
        PROCEDURE DIVISION USING LS-SEQUENCE-REQUEST.
        0000-MAIN.
+      * EVALUATE is COBOL's switch statement for handling multiple conditions
+      * Similar to switch/case in modern languages
            EVALUATE TRUE
                WHEN FUNC-INIT
+      * PERFORM statements are like function calls or subroutine invocations in modern languages
                    PERFORM 1000-INITIALIZE-SEQUENCE
                WHEN FUNC-NEXT
                    PERFORM 2000-GET-NEXT-PROCESS
@@ -92,12 +107,14 @@
            .
            
        1000-INITIALIZE-SEQUENCE.
+      * PERFORM statements call other paragraphs (like function calls)
            PERFORM 1100-OPEN-FILES
            PERFORM 1200-BUILD-SEQUENCE
            PERFORM 1300-CREATE-CONTROL-RECORDS
            .
            
        2000-GET-NEXT-PROCESS.
+      * Sequential PERFORM calls to execute processing steps
            PERFORM 2100-FIND-NEXT-READY
            PERFORM 2200-CHECK-DEPENDENCIES
            IF LS-RETURN-CODE = ZERO
@@ -165,6 +182,7 @@
                    PERFORM 9000-ERROR-ROUTINE
            END-START
            
+      * PERFORM UNTIL: Loop construct (like while loop in modern languages)
            PERFORM UNTIL WS-PSR-STATUS = '10'
                READ PROCESS-SEQ-FILE NEXT RECORD
                    AT END
@@ -186,6 +204,7 @@
            .
            
        1300-CREATE-CONTROL-RECORDS.
+      * PERFORM VARYING: For loop construct in COBOL
            PERFORM VARYING WS-SEQUENCE-IX FROM 1 BY 1
                    UNTIL WS-SEQUENCE-IX > WS-PROCESS-COUNT
                

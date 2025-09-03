@@ -8,6 +8,8 @@
        PROGRAM-ID. AUDPROC.
        
        ENVIRONMENT DIVISION.
+      * ENVIRONMENT DIVISION: System and file configuration
+      * Similar to configuration files or environment setup in modern applications
        CONFIGURATION SECTION.
        SOURCE-COMPUTER. IBM-ZOS.
        OBJECT-COMPUTER. IBM-ZOS.
@@ -20,6 +22,8 @@
                FILE STATUS IS WS-FILE-STATUS.
        
        DATA DIVISION.
+      * DATA DIVISION: All variable and data structure declarations
+      * Similar to class properties or struct definitions in modern languages
        FILE SECTION.
        FD  AUDIT-FILE
            RECORDING MODE IS F
@@ -27,6 +31,8 @@
            COPY AUDITLOG.
        
        WORKING-STORAGE SECTION.
+      * WORKING-STORAGE: Local variables that persist during program execution
+      * Like instance variables in OOP or static variables in functions
        01  WS-FILE-STATUS          PIC X(2).
        01  WS-FORMATTED-TIME       PIC X(26).
            
@@ -46,10 +52,15 @@
            05  LS-BEFORE-IMAGE    PIC X(100).
            05  LS-AFTER-IMAGE     PIC X(100).
            05  LS-MESSAGE         PIC X(100).
+      * COMP indicates binary storage format for efficient numeric processing
+      * Similar to native integer types in modern languages
            05  LS-RETURN-CODE     PIC S9(4) COMP.
        
        PROCEDURE DIVISION USING LS-AUDIT-REQUEST.
+      * PROCEDURE DIVISION: Executable code section
+      * Similar to methods, functions, or main execution blocks in modern languages
        0000-MAIN.
+      * PERFORM statements are like function calls or subroutine invocations
            PERFORM 1000-INITIALIZE
            PERFORM 2000-PROCESS-AUDIT
            PERFORM 3000-TERMINATE
@@ -63,6 +74,7 @@
            IF WS-FILE-STATUS NOT = '00'
                DISPLAY 'Error opening audit file: ' WS-FILE-STATUS
                MOVE 8 TO LS-RETURN-CODE
+      * PERFORM statement: like function call or subroutine invocation
                PERFORM 3000-TERMINATE
                GOBACK
            END-IF
@@ -93,4 +105,4 @@
            
        3000-TERMINATE.
            CLOSE AUDIT-FILE
-           . 
+           .          

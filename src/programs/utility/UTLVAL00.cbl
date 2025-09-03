@@ -12,6 +12,8 @@
       * - Balance reconciliation                                     *
       *****************************************************************
        ENVIRONMENT DIVISION.
+      * ENVIRONMENT DIVISION: System and file configuration
+      * Similar to configuration files or environment setup in modern applications
        CONFIGURATION SECTION.
        SPECIAL-NAMES.
            CONSOLE IS CONS.
@@ -40,6 +42,8 @@
                FILE STATUS IS WS-RPT-STATUS.
 
        DATA DIVISION.
+      * DATA DIVISION: All variable and data structure declarations
+      * Similar to class properties or struct definitions in modern languages
        FILE SECTION.
            COPY POSREC.
            COPY TRNREC.
@@ -57,6 +61,8 @@
        01  ERROR-RECORD            PIC X(132).
 
        WORKING-STORAGE SECTION.
+      * WORKING-STORAGE: Local variables that persist during program execution
+      * Like instance variables in OOP or static variables in functions
            COPY RTNCODE.
            COPY ERRHAND.
 
@@ -74,6 +80,8 @@
 
        01  WS-PROCESSING-FLAGS.
            05  WS-END-OF-VAL        PIC X VALUE 'N'.
+      * 88-level condition names work like boolean constants or enums
+      * Provides readable condition checking instead of comparing values
                88  END-OF-VALIDATION VALUE 'Y'.
            05  WS-ERROR-FOUND       PIC X VALUE 'N'.
                88  ERROR-FOUND      VALUE 'Y'.
@@ -93,13 +101,17 @@
            05  WS-ERR-DESC          PIC X(98).
 
        PROCEDURE DIVISION.
+      * PROCEDURE DIVISION: Executable code section
+      * Similar to methods, functions, or main execution blocks in modern languages
        0000-MAIN.
+      * PERFORM statements are like function calls or subroutine invocations
            PERFORM 1000-INITIALIZE
            PERFORM 2000-PROCESS
            PERFORM 3000-CLEANUP
            GOBACK.
 
        1000-INITIALIZE.
+      * PERFORM calls subroutines (like function calls in modern languages)
            PERFORM 1100-OPEN-FILES
            PERFORM 1200-INIT-PROCESSING.
 
@@ -136,16 +148,20 @@
            INITIALIZE WS-VALIDATION-TOTALS.
 
        2000-PROCESS.
+      * PERFORM UNTIL: Loop with condition (like while loop)
            PERFORM UNTIL END-OF-VALIDATION
                READ VALIDATION-CONTROL
                    AT END
                        SET END-OF-VALIDATION TO TRUE
                    NOT AT END
+      * PERFORM calls processing subroutine
                        PERFORM 2100-PROCESS-VALIDATION
                END-READ
            END-PERFORM.
 
        2100-PROCESS-VALIDATION.
+      * EVALUATE is COBOL's switch statement for handling multiple conditions
+      * Similar to switch/case in modern languages
            EVALUATE VAL-TYPE
                WHEN WS-INTEGRITY
                    PERFORM 2200-CHECK-INTEGRITY
