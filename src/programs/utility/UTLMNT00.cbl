@@ -10,8 +10,15 @@
       * - File cleanup                                               *
       * - VSAM reorganization                                        *
       * - Space management                                           *
+      *                                                               *
+      * COBOL UTILITY PROGRAM FOR MODERN DEVELOPERS:                 *
+      * This demonstrates mainframe file system maintenance using     *
+      * VSAM (Virtual Storage Access Method). Similar to database     *
+      * maintenance scripts or file system utilities in modern apps.  *
       *****************************************************************
        ENVIRONMENT DIVISION.
+      * ENVIRONMENT DIVISION: Defines system configuration
+      * Similar to configuration files or environment setup in modern applications
        CONFIGURATION SECTION.
        SPECIAL-NAMES.
            CONSOLE IS CONS.
@@ -33,6 +40,8 @@
                FILE STATUS IS WS-REPORT-STATUS.
 
        DATA DIVISION.
+      * DATA DIVISION: All variable and data structure declarations
+      * Similar to class properties or struct definitions in modern languages
        FILE SECTION.
        FD  CONTROL-FILE
            RECORDING MODE IS F
@@ -53,6 +62,8 @@
        01  REPORT-RECORD           PIC X(132).
 
        WORKING-STORAGE SECTION.
+      * WORKING-STORAGE: Local variables that persist during program execution
+      * Like instance variables in OOP or static variables in functions
            COPY RTNCODE.
            COPY ERRHAND.
 
@@ -63,6 +74,8 @@
 
        01  WS-PROCESSING-FLAGS.
            05  WS-END-OF-CTL        PIC X VALUE 'N'.
+      * 88-level condition names work like boolean constants or enums
+      * in modern languages, providing readable condition checking
                88  END-OF-CONTROL   VALUE 'Y'.
            05  WS-FUNCTION-FLAG     PIC X VALUE 'N'.
                88  VALID-FUNCTION   VALUE 'Y'.
@@ -84,13 +97,17 @@
            05  WS-VSAM-STATUS       PIC XX.
 
        PROCEDURE DIVISION.
+      * PROCEDURE DIVISION: Contains the executable code section
+      * Similar to methods, functions, or main execution blocks in modern languages
        0000-MAIN.
+      * PERFORM statements are like function calls or subroutine invocations
            PERFORM 1000-INITIALIZE
            PERFORM 2000-PROCESS
            PERFORM 3000-CLEANUP
            GOBACK.
 
        1000-INITIALIZE.
+      * PERFORM statements call other paragraphs (like function calls)
            PERFORM 1100-OPEN-FILES
            PERFORM 1200-INIT-PROCESSING.
 
@@ -120,26 +137,35 @@
            INITIALIZE WS-COUNTERS.
 
        2000-PROCESS.
+      * PERFORM UNTIL: Loop construct (like while loop in modern languages)
            PERFORM UNTIL END-OF-CONTROL
                READ CONTROL-FILE
                    AT END
                        SET END-OF-CONTROL TO TRUE
                    NOT AT END
+      * PERFORM: Call processing function for each record
                        PERFORM 2100-PROCESS-FUNCTION
                END-READ
            END-PERFORM.
 
        2100-PROCESS-FUNCTION.
+      * Process different maintenance functions based on control input
+      * EVALUATE: COBOL's switch statement for multiple conditions
            EVALUATE CTL-FUNCTION
                WHEN WS-ARCHIVE
+      * Archive old data files
                    PERFORM 2200-ARCHIVE-PROCESS
                WHEN WS-CLEANUP
+      * Clean up temporary files and free space
                    PERFORM 2300-CLEANUP-PROCESS
                WHEN WS-REORG
+      * Reorganize VSAM files for performance
                    PERFORM 2400-REORG-PROCESS
                WHEN WS-ANALYZE
+      * Analyze file statistics and usage
                    PERFORM 2500-ANALYZE-PROCESS
                WHEN OTHER
+      * Invalid function code
                    MOVE 'INVALID FUNCTION SPECIFIED'
                      TO WS-ERROR-MESSAGE
                    PERFORM 9999-ERROR-HANDLER
@@ -179,4 +205,4 @@
            IF WS-ERROR-COUNT > 100
                MOVE 12 TO RETURN-CODE
                GOBACK
-           END-IF. 
+           END-IF.              

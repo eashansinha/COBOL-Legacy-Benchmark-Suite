@@ -12,6 +12,8 @@
       * - Alert generation                                           *
       *****************************************************************
        ENVIRONMENT DIVISION.
+      * ENVIRONMENT DIVISION: System and file configuration
+      * Similar to configuration files or environment setup in modern applications
        CONFIGURATION SECTION.
        SPECIAL-NAMES.
            CONSOLE IS CONS.
@@ -39,6 +41,8 @@
                FILE STATUS IS WS-DB2-STATUS.
 
        DATA DIVISION.
+      * DATA DIVISION: All variable and data structure declarations
+      * Similar to class properties or struct definitions in modern languages
        FILE SECTION.
            COPY DB2STAT.
            
@@ -72,6 +76,8 @@
            05  ALERT-MESSAGE        PIC X(80).
 
        WORKING-STORAGE SECTION.
+      * WORKING-STORAGE: Local variables that persist during program execution
+      * Like instance variables in OOP or static variables in functions
            COPY RTNCODE.
            COPY ERRHAND.
 
@@ -99,10 +105,12 @@
            05  WS-CRITICAL          PIC X(10) VALUE 'CRITICAL'.
 
        01  WS-PROCESSING-FLAGS.
+      * Boolean flags using 88-level condition names
+      * 88-levels work like boolean constants or enums in modern languages
            05  WS-END-OF-CONFIG     PIC X VALUE 'N'.
-               88  END-OF-CONFIG    VALUE 'Y'.
+               88  END-OF-CONFIG    VALUE 'Y'.    
            05  WS-THRESHOLD-MET     PIC X VALUE 'N'.
-               88  THRESHOLD-MET    VALUE 'Y'.
+               88  THRESHOLD-MET    VALUE 'Y'.    
 
        01  WS-CURRENT-METRICS.
            05  WS-CPU-UTIL          PIC 9(3)V99.
@@ -125,13 +133,17 @@
                10  WS-HUNDREDTH     PIC 9(2).
 
        PROCEDURE DIVISION.
+      * PROCEDURE DIVISION: Executable code section
+      * Similar to methods, functions, or main execution blocks in modern languages
        0000-MAIN.
+      * PERFORM statements are like function calls or subroutine invocations
            PERFORM 1000-INITIALIZE
            PERFORM 2000-PROCESS UNTIL WS-HOUR = 23
            PERFORM 3000-CLEANUP
            GOBACK.
 
        1000-INITIALIZE.
+      * PERFORM statements call other paragraphs (like function calls)
            PERFORM 1100-OPEN-FILES
            PERFORM 1200-INIT-PROCESSING
            PERFORM 1300-READ-CONFIG.
@@ -179,6 +191,7 @@
            END-PERFORM.
 
        2000-PROCESS.
+      * PERFORM statements execute subroutines in sequence
            PERFORM 2100-COLLECT-METRICS
            PERFORM 2200-CHECK-THRESHOLDS
            PERFORM 2300-LOG-STATUS
@@ -187,6 +200,7 @@
            PERFORM 1200-INIT-PROCESSING.
 
        2100-COLLECT-METRICS.
+      * PERFORM calls to collect different types of system metrics
            PERFORM 2110-GET-CPU-METRICS
            PERFORM 2120-GET-MEMORY-METRICS
            PERFORM 2130-GET-DASD-METRICS
@@ -218,4 +232,4 @@
        9999-ERROR-HANDLER.
            DISPLAY WS-ERROR-MESSAGE UPON CONS
            MOVE 12 TO RETURN-CODE
-           GOBACK. 
+           GOBACK.            

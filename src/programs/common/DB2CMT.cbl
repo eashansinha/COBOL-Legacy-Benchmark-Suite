@@ -8,12 +8,20 @@
        PROGRAM-ID. DB2CMT.
        
        ENVIRONMENT DIVISION.
+      * ENVIRONMENT DIVISION: System and file configuration
+      * Similar to configuration files or environment setup in modern applications
        CONFIGURATION SECTION.
        SOURCE-COMPUTER. IBM-ZOS.
        OBJECT-COMPUTER. IBM-ZOS.
        
        DATA DIVISION.
+      * DATA DIVISION: All variable and data structure declarations
+      * Similar to class properties or struct definitions in modern languages
        WORKING-STORAGE SECTION.
+      * WORKING-STORAGE: Local variables that persist during program execution
+      * Like instance variables in OOP or static variables in functions
+      * EXEC SQL: Embedded SQL statements for database operations
+      * Similar to SQL queries in modern database frameworks
            EXEC SQL BEGIN DECLARE SECTION END-EXEC.
            01  WS-SAVEPOINT-ID      PIC X(18).
            EXEC SQL END DECLARE SECTION END-EXEC.
@@ -23,6 +31,8 @@
            COPY ERRHAND.
            
        01  WS-COMMIT-STATS.
+      * COMP indicates binary storage format for efficient numeric processing
+      * Similar to native integer types in modern languages
            05  WS-COMMIT-COUNT      PIC S9(9) COMP VALUE 0.
            05  WS-ROLLBACK-COUNT    PIC S9(9) COMP VALUE 0.
            05  WS-SAVEPOINT-COUNT   PIC S9(9) COMP VALUE 0.
@@ -32,6 +42,8 @@
        LINKAGE SECTION.
        01  LS-COMMIT-REQUEST.
            05  LS-FUNCTION         PIC X(4).
+      * 88-level condition names work like boolean constants or enums
+      * in modern languages, providing readable condition checking
                88  FUNC-INIT         VALUE 'INIT'.
                88  FUNC-CMIT         VALUE 'CMIT'.
                88  FUNC-RBACK        VALUE 'RBAK'.
@@ -40,9 +52,12 @@
                88  FUNC-STAT         VALUE 'STAT'.
            05  LS-SAVEPOINT-NAME   PIC X(18).
            05  LS-COMMIT-PARMS.
+      * COMP fields use binary storage for efficient numeric processing
                10  LS-RECORDS-PROC PIC S9(9) COMP.
                10  LS-COMMIT-FREQ  PIC S9(4) COMP.
                10  LS-FORCE-FLAG   PIC X(1).
+      * 88-level condition names work like boolean constants or enums
+      * in modern languages, providing readable condition checking
                    88  LS-FORCE-COMMIT VALUE 'Y'.
            05  LS-RETURN-CODE      PIC S9(4) COMP.
            05  LS-ERROR-INFO.
@@ -51,8 +66,11 @@
        
        PROCEDURE DIVISION USING LS-COMMIT-REQUEST.
        0000-MAIN.
+      * EVALUATE is COBOL's switch statement for handling multiple conditions
+      * Similar to switch/case in modern languages
            EVALUATE TRUE
                WHEN FUNC-INIT
+      * PERFORM statements are like function calls or subroutine invocations
                    PERFORM 1000-INITIALIZE
                WHEN FUNC-CMIT
                    PERFORM 2000-COMMIT
@@ -80,11 +98,14 @@
        2000-COMMIT.
            IF LS-RECORDS-PROC >= LS-COMMIT-FREQ
            OR LS-FORCE-COMMIT
+      * PERFORM: Function call to commit processing routine
                PERFORM 2100-ISSUE-COMMIT
            END-IF
            .
            
        2100-ISSUE-COMMIT.
+      * EXEC SQL: Database transaction commit operation
+      * Similar to transaction.commit() in modern frameworks
            EXEC SQL
                COMMIT WORK
            END-EXEC
@@ -96,11 +117,14 @@
                MOVE SQLCODE TO LS-SQLCODE
                MOVE 'Commit failed' TO LS-ERROR-MSG
                MOVE 8 TO LS-RETURN-CODE
+      * PERFORM: Call error logging subroutine
                PERFORM 9100-LOG-ERROR
            END-IF
            .
            
        3000-ROLLBACK.
+      * EXEC SQL: Database transaction rollback operation
+      * Similar to transaction.rollback() in modern frameworks
            EXEC SQL
                ROLLBACK WORK
            END-EXEC
@@ -112,6 +136,7 @@
                MOVE SQLCODE TO LS-SQLCODE
                MOVE 'Rollback failed' TO LS-ERROR-MSG
                MOVE 8 TO LS-RETURN-CODE
+      * PERFORM: Call error logging subroutine
                PERFORM 9100-LOG-ERROR
            END-IF
            .
@@ -119,6 +144,8 @@
        4000-SAVEPOINT.
            MOVE LS-SAVEPOINT-NAME TO WS-SAVEPOINT-ID
            
+      * EXEC SQL: Create database savepoint for partial rollback
+      * Similar to nested transactions or savepoints in modern databases
            EXEC SQL
                SAVEPOINT :WS-SAVEPOINT-ID ON ROLLBACK RETAIN CURSORS
            END-EXEC
@@ -130,6 +157,7 @@
                MOVE SQLCODE TO LS-SQLCODE
                MOVE 'Savepoint creation failed' TO LS-ERROR-MSG
                MOVE 8 TO LS-RETURN-CODE
+      * PERFORM: Call error logging subroutine
                PERFORM 9100-LOG-ERROR
            END-IF
            .
@@ -137,6 +165,8 @@
        5000-RESTORE.
            MOVE LS-SAVEPOINT-NAME TO WS-SAVEPOINT-ID
            
+      * EXEC SQL: Rollback to specific savepoint
+      * Similar to rolling back to a checkpoint in modern transaction systems
            EXEC SQL
                ROLLBACK TO SAVEPOINT :WS-SAVEPOINT-ID
            END-EXEC
@@ -148,6 +178,7 @@
                MOVE SQLCODE TO LS-SQLCODE
                MOVE 'Savepoint restore failed' TO LS-ERROR-MSG
                MOVE 8 TO LS-RETURN-CODE
+      * PERFORM: Call error logging subroutine
                PERFORM 9100-LOG-ERROR
            END-IF
            .

@@ -6,13 +6,26 @@
       * - Manages DB2 authorization                                    *
       * - Implements access control                                    *
       * - Maintains security audit trail                               *
+      *                                                               *
+      * COBOL SECURITY MODULE FOR MODERN DEVELOPERS:                  *
+      * This program handles authentication and authorization similar  *
+      * to security middleware in modern web applications. It uses     *
+      * CICS for user validation and DB2 for permission checking.     *
       *****************************************************************
        
        ENVIRONMENT DIVISION.
+      * ENVIRONMENT DIVISION: System and file configuration
+      * Similar to configuration files or environment setup in modern applications
        
        DATA DIVISION.
+      * DATA DIVISION: All variable and data structure declarations
+      * Similar to class properties or struct definitions in modern languages
        WORKING-STORAGE SECTION.
+      * WORKING-STORAGE: Local variables that persist during program execution
+      * Like instance variables in OOP or static variables in functions
        01  WS-DB2-AREA.
+      * EXEC SQL: Embedded SQL statements for database operations
+      * Similar to SQL queries in modern database frameworks
            EXEC SQL INCLUDE SQLCA END-EXEC.
            
        01  WS-SECURITY-AREA.
@@ -27,38 +40,57 @@
            COPY ERRHND.
            
        LINKAGE SECTION.
+      * Security request structure passed from calling program
        01  SECURITY-REQUEST-AREA.
-           05 SEC-REQUEST-TYPE     PIC X.
-              88 SEC-VALIDATE           VALUE 'V'.
-              88 SEC-AUTHORIZE          VALUE 'A'.
-              88 SEC-AUDIT              VALUE 'L'.
-           05 SEC-USER-ID          PIC X(8).
-           05 SEC-RESOURCE-NAME    PIC X(8).
-           05 SEC-ACCESS-TYPE      PIC X(8).
-           05 SEC-RESPONSE-CODE    PIC S9(8) COMP.
-           05 SEC-ERROR-INFO       PIC X(80).
+           05 SEC-REQUEST-TYPE     PIC X.          
+      * Request type using 88-level condition names (like enums)
+              88 SEC-VALIDATE           VALUE 'V'.  
+              88 SEC-AUTHORIZE          VALUE 'A'.  
+              88 SEC-AUDIT              VALUE 'L'.  
+           05 SEC-USER-ID          PIC X(8).       
+           05 SEC-RESOURCE-NAME    PIC X(8).       
+           05 SEC-ACCESS-TYPE      PIC X(8).       
+      * COMP indicates binary storage format for efficient numeric processing
+      * Similar to native integer types in modern languages (like int32)
+           05 SEC-RESPONSE-CODE    PIC S9(8) COMP. 
+           05 SEC-ERROR-INFO       PIC X(80).      
            
        PROCEDURE DIVISION USING SECURITY-REQUEST-AREA.
+      * Main security processing logic using request type
+      * EVALUATE TRUE with 88-levels: like switch statement with enums
            EVALUATE TRUE
                WHEN SEC-VALIDATE
+      * User credential validation
+      * PERFORM: Like function call or subroutine invocation in modern languages
                     PERFORM P100-VALIDATE-USER
                        THRU P100-EXIT
                WHEN SEC-AUTHORIZE
+      * Resource access authorization check
+      * PERFORM: Like function call or subroutine invocation in modern languages
                     PERFORM P200-CHECK-AUTH
                        THRU P200-EXIT
                WHEN SEC-AUDIT
+      * Security event logging
+      * PERFORM: Like function call or subroutine invocation in modern languages
                     PERFORM P300-LOG-ACCESS
                        THRU P300-EXIT
            END-EVALUATE.
            
+      * EXEC CICS: Embedded CICS commands for mainframe transaction processing
+      * Similar to API calls in modern applications
            EXEC CICS RETURN END-EXEC.
            
        P100-VALIDATE-USER.
+      * Validate user credentials using CICS security
+      * EXEC CICS ASSIGN: Get current user information from CICS
+      * EXEC CICS: Embedded CICS commands for mainframe transaction processing
+      * Similar to API calls in modern applications
            EXEC CICS ASSIGN
                      USERID(WS-USER-ID)
                      RESP(SEC-RESPONSE-CODE)
            END-EXEC.
            
+      * Check CICS response and validate user ID
            IF SEC-RESPONSE-CODE = DFHRESP(NORMAL)
               IF SEC-USER-ID = WS-USER-ID
                  MOVE 0 TO SEC-RESPONSE-CODE
@@ -76,6 +108,10 @@
            EXIT.
            
        P200-CHECK-AUTH.
+      * Check user authorization using DB2 security table
+      * Embedded SQL query to check permissions
+      * EXEC SQL: Embedded SQL statements for database operations
+      * Similar to SQL queries in modern database frameworks
            EXEC SQL
                 SELECT COUNT(*)
                 INTO :WS-DB2-AREA
@@ -85,8 +121,10 @@
                   AND ACCESS_TYPE = :SEC-ACCESS-TYPE
            END-EXEC.
            
+      * Process SQL results - SQLCODE indicates success/failure
            EVALUATE SQLCODE
                WHEN 0
+      * SQL successful - check if user has access
                     IF WS-DB2-AREA > 0
                        MOVE 0 TO SEC-RESPONSE-CODE
                     ELSE
@@ -95,6 +133,7 @@
                        MOVE 8 TO SEC-RESPONSE-CODE
                     END-IF
                WHEN OTHER
+      * SQL error occurred
                     MOVE 'Authorization check failed' 
                       TO SEC-ERROR-INFO
                     MOVE 12 TO SEC-RESPONSE-CODE
@@ -105,6 +144,8 @@
        P300-LOG-ACCESS.
            MOVE FUNCTION CURRENT-DATE TO WS-TIMESTAMP.
            
+      * EXEC CICS: Embedded CICS commands for mainframe transaction processing
+      * Similar to API calls in modern applications
            EXEC CICS ASSIGN
                      USERID(WS-USER-ID)
                      TERMID(WS-TERMINAL-ID)
@@ -114,6 +155,8 @@
            MOVE SEC-RESOURCE-NAME TO WS-PROGRAM-NAME.
            MOVE SEC-ACCESS-TYPE TO WS-ACCESS-TYPE.
            
+      * EXEC SQL: Embedded SQL statements for database operations
+      * Similar to SQL queries in modern database frameworks
            EXEC SQL
                 INSERT INTO AUDITLOG
                 (TIMESTAMP, USER_ID, TERMINAL_ID, 

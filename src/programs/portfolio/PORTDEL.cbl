@@ -13,6 +13,8 @@
        PROGRAM-ID. PORTDEL.
        
        ENVIRONMENT DIVISION.
+      * ENVIRONMENT DIVISION: Defines system configuration
+      * Similar to configuration files or environment setup in modern applications
        CONFIGURATION SECTION.
        SOURCE-COMPUTER. IBM-ZOS.
        OBJECT-COMPUTER. IBM-ZOS.
@@ -37,6 +39,8 @@
                FILE STATUS IS WS-AUD-STATUS.
        
        DATA DIVISION.
+      * DATA DIVISION: All variable and data structure declarations
+      * Similar to class properties or struct definitions in modern languages
        FILE SECTION.
        FD  PORTFOLIO-FILE.
            COPY PORTFLIO.
@@ -47,6 +51,8 @@
                10  DEL-ID          PIC X(8).
                10  DEL-ACCT-NO     PIC X(10).
            05  DEL-REASON-CODE     PIC X(2).
+      * 88-level condition names work like boolean constants or enums in modern languages
+      * Providing readable condition checking for deletion reasons
                88  DEL-CLOSED        VALUE '01'.
                88  DEL-TRANSFERRED   VALUE '02'.
                88  DEL-REQUESTED     VALUE '03'.
@@ -62,6 +68,8 @@
            05  AUD-FILLER        PIC X(27).
        
        WORKING-STORAGE SECTION.
+      * WORKING-STORAGE: Local variables that persist during program execution
+      * Like instance variables in OOP or static variables in functions
       *----------------------------------------------------------------*
       * Constants and switches
       *----------------------------------------------------------------*
@@ -72,18 +80,23 @@
            
        01  WS-SWITCHES.
            05  WS-FILE-STATUS      PIC X(02).
+      * 88-level condition names work like boolean constants or enums in modern languages
+      * Providing readable condition checking for file operation status codes
                88  WS-SUCCESS-STATUS     VALUE '00'.
                88  WS-REC-NOT-FND       VALUE '23'.
                88  WS-EOF-STATUS         VALUE '10'.
            
            05  WS-DEL-STATUS       PIC X(02).
+      * 88-level condition names work like boolean constants or enums in modern languages
                88  WS-DEL-SUCCESS       VALUE '00'.
                88  WS-DEL-EOF           VALUE '10'.
                
            05  WS-AUD-STATUS       PIC X(02).
+      * 88-level condition names work like boolean constants or enums in modern languages
                88  WS-AUD-SUCCESS       VALUE '00'.
            
            05  WS-END-OF-FILE-SW   PIC X     VALUE 'N'.
+      * 88-level condition names work like boolean constants or enums in modern languages
                88  END-OF-FILE              VALUE 'Y'.
                88  NOT-END-OF-FILE          VALUE 'N'.
            
@@ -98,7 +111,10 @@
            05  WS-TIMESTAMP        PIC X(26).
            
        PROCEDURE DIVISION.
+      * PROCEDURE DIVISION: Contains the executable code section
+      * Similar to methods, functions, or main execution blocks in modern languages
        0000-MAIN.
+      * PERFORM statements are like function calls or subroutine invocations in modern languages
            PERFORM 1000-INITIALIZE
            
            PERFORM 2000-PROCESS
@@ -123,6 +139,7 @@
                       'DEL='  WS-DEL-STATUS
                       'AUD='  WS-AUD-STATUS
               MOVE WS-ERROR TO WS-RETURN-CODE
+      * PERFORM statements are like function calls or subroutine invocations in modern languages
               PERFORM 3000-TERMINATE
            END-IF
            .
@@ -132,6 +149,7 @@
                AT END
                    SET END-OF-FILE TO TRUE
                NOT AT END
+      * PERFORM statements are like function calls or subroutine invocations in modern languages
                    PERFORM 2100-PROCESS-DELETE
            END-READ
            .
@@ -141,8 +159,11 @@
            
            READ PORTFOLIO-FILE
            
+      * EVALUATE is COBOL's switch statement for handling multiple conditions
+      * Similar to switch/case in modern languages
            EVALUATE TRUE
                WHEN WS-SUCCESS-STATUS
+      * PERFORM statements are like function calls or subroutine invocations in modern languages
                    PERFORM 2200-DELETE-RECORD
                WHEN WS-REC-NOT-FND
                    ADD 1 TO WS-NOT-FND-COUNT
@@ -158,6 +179,7 @@
            
            IF WS-SUCCESS-STATUS
                ADD 1 TO WS-DELETE-COUNT
+      * PERFORM statements are like function calls or subroutine invocations in modern languages
                PERFORM 2300-WRITE-AUDIT
            ELSE
                ADD 1 TO WS-ERROR-COUNT

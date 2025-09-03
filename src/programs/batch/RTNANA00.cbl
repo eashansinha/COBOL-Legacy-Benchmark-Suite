@@ -9,6 +9,8 @@
       *****************************************************************
        
        ENVIRONMENT DIVISION.
+      * ENVIRONMENT DIVISION: System and file configuration
+      * Similar to configuration files or environment setup in modern applications
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT REPORT-FILE
@@ -18,6 +20,8 @@
                FILE STATUS IS WS-REPORT-STATUS.
            
        DATA DIVISION.
+      * DATA DIVISION: All variable and data structure declarations
+      * Similar to class properties or struct definitions in modern languages
        FILE SECTION.
        FD  REPORT-FILE
            RECORDING MODE IS F
@@ -25,10 +29,14 @@
        01  REPORT-RECORD              PIC X(133).
        
        WORKING-STORAGE SECTION.
+      * WORKING-STORAGE: Local variables that persist during program execution
+      * Like instance variables in OOP or static variables in functions
        01  WS-FILE-STATUS.
            05 WS-REPORT-STATUS        PIC XX.
            
        01  WS-DB2-AREA.
+      * EXEC SQL: Embedded SQL statements for database operations
+      * Similar to SQL queries in modern database frameworks
            EXEC SQL INCLUDE SQLCA END-EXEC.
            
        01  WS-CURRENT-DATE-DATA.
@@ -45,6 +53,8 @@
        01  WS-ANALYSIS-AREA.
            05 WS-START-TIME          PIC X(26).
            05 WS-END-TIME            PIC X(26).
+      * COMP indicates binary storage format for efficient numeric processing
+      * Similar to native integer types in modern languages
            05 WS-PROGRAM-COUNT       PIC S9(8) COMP.
            05 WS-ERROR-COUNT         PIC S9(8) COMP.
            05 WS-WARNING-COUNT       PIC S9(8) COMP.
@@ -94,6 +104,9 @@
               10 FILLER              PIC X(65) VALUE SPACES.
               
        PROCEDURE DIVISION.
+      * PROCEDURE DIVISION: Executable code section
+      * Similar to methods, functions, or main execution blocks in modern languages
+      * PERFORM statements are like function calls or subroutine invocations in modern languages
            PERFORM P100-INIT-PROGRAM
               THRU P100-EXIT.
               
@@ -123,6 +136,8 @@
            EXIT.
            
        P200-PROCESS-ANALYSIS.
+      * EXEC SQL: Embedded SQL statements for database operations
+      * Similar to SQL queries in modern database frameworks
            EXEC SQL
                 DECLARE PRGCUR CURSOR FOR
                 SELECT PROGRAM_ID,
@@ -136,15 +151,21 @@
                 ORDER BY PROGRAM_ID
            END-EXEC.
            
+      * EXEC SQL: Embedded SQL statements for database operations
+      * Similar to SQL queries in modern database frameworks
            EXEC SQL OPEN PRGCUR END-EXEC.
            
+      * PERFORM statements are like function calls or subroutine invocations in modern languages
            PERFORM P210-WRITE-HEADERS
               THRU P210-EXIT.
               
+      * PERFORM UNTIL: Loop with condition (like while loop in modern languages)
            PERFORM P220-PROCESS-DETAIL
               THRU P220-EXIT
               UNTIL SQLCODE = 100.
               
+      * EXEC SQL: Embedded SQL statements for database operations
+      * Similar to SQL queries in modern database frameworks
            EXEC SQL CLOSE PRGCUR END-EXEC.
        P200-EXIT.
            EXIT.
@@ -167,6 +188,8 @@
            EXIT.
            
        P220-PROCESS-DETAIL.
+      * EXEC SQL: Embedded SQL statements for database operations
+      * Similar to SQL queries in modern database frameworks
            EXEC SQL
                 FETCH PRGCUR
                 INTO :WS-DTL-PROGRAM,
@@ -207,4 +230,4 @@
        P900-CLOSE-FILES.
            CLOSE REPORT-FILE.
        P900-EXIT.
-           EXIT. 
+           EXIT.              

@@ -8,6 +8,8 @@
        PROGRAM-ID. PORTTEST.
        
        ENVIRONMENT DIVISION.
+      * ENVIRONMENT DIVISION: Defines system configuration
+      * Similar to configuration files or environment setup in modern applications
        CONFIGURATION SECTION.
        SOURCE-COMPUTER. IBM-ZOS.
        OBJECT-COMPUTER. IBM-ZOS.
@@ -20,11 +22,15 @@
                FILE STATUS IS WS-FILE-STATUS.
        
        DATA DIVISION.
+      * DATA DIVISION: All variable and data structure declarations
+      * Similar to class properties or struct definitions in modern languages
        FILE SECTION.
        FD  TEST-FILE.
            COPY PORTFLIO.
        
        WORKING-STORAGE SECTION.
+      * WORKING-STORAGE: Local variables that persist during program execution
+      * Like instance variables in OOP or static variables in functions
            COPY ERRHAND.
            
        01  WS-VARIABLES.
@@ -43,7 +49,10 @@
            05  WS-STATUS-SUB       PIC 9(1).
            
        PROCEDURE DIVISION.
+      * PROCEDURE DIVISION: Executable code section
+      * Similar to methods, functions, or main execution blocks in modern languages
        0000-MAIN.
+      * PERFORM statements are like function calls in modern languages
            PERFORM 1000-INITIALIZE
            PERFORM 2000-GENERATE-RECORDS
               UNTIL WS-RECORD-COUNT >= WS-MAX-RECORDS
@@ -65,6 +74,7 @@
        2000-GENERATE-RECORDS.
            INITIALIZE PORT-RECORD
            
+      * PERFORM statements call subroutines (like function calls)
            PERFORM 2100-GENERATE-KEY
            PERFORM 2200-GENERATE-CLIENT-INFO
            PERFORM 2300-GENERATE-PORTFOLIO-INFO
@@ -116,4 +126,4 @@
            CLOSE TEST-FILE
            
            DISPLAY 'Records generated: ' WS-RECORD-COUNT
-           . 
+           .          

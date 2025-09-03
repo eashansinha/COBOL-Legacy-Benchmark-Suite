@@ -3,6 +3,11 @@
       * Description: Standard Error Handling Definitions
       * Author: [Author name]
       * Date Written: 2024-03-20
+      *
+      * COBOL ERROR HANDLING FOR MODERN DEVELOPERS:
+      * This copybook defines standard error codes, categories, and message
+      * structures. Similar to exception classes or error enums in modern
+      * languages, but using COBOL's structured approach with PICTURE clauses.
       *================================================================*
       
       *----------------------------------------------------------------*
@@ -18,6 +23,8 @@
       * Standard Return Codes
       *----------------------------------------------------------------*
        01  ERR-RETURN-CODES.
+      * Standard return codes (like HTTP status codes or exit codes)
+      * PIC S9(4) COMP: Signed 16-bit binary integer
            05  ERR-SUCCESS         PIC S9(4) COMP VALUE +0.
            05  ERR-WARNING         PIC S9(4) COMP VALUE +4.
            05  ERR-ERROR           PIC S9(4) COMP VALUE +8.
@@ -53,4 +60,4 @@
            05  ERR-VSAM-23         PIC X(80) VALUE
                'Record not found'.
            05  ERR-OTHER           PIC X(80) VALUE
-               'Unexpected VSAM error'. 
+               'Unexpected VSAM error'.  

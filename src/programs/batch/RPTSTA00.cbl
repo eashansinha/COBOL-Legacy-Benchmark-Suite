@@ -12,6 +12,8 @@
       * - Trend analysis                                             *
       *****************************************************************
        ENVIRONMENT DIVISION.
+      * ENVIRONMENT DIVISION: Defines system configuration
+      * Similar to configuration files or environment setup in modern applications
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT DB2-STATS ASSIGN TO DB2STATS
@@ -31,6 +33,8 @@
                FILE STATUS IS WS-REPORT-STATUS.
 
        DATA DIVISION.
+      * DATA DIVISION: All variable and data structure declarations
+      * Similar to class properties or struct definitions in modern languages
        FILE SECTION.
            COPY DB2STAT.
            COPY BCHCTL.
@@ -41,6 +45,8 @@
        01  REPORT-RECORD             PIC X(132).
 
        WORKING-STORAGE SECTION.
+      * WORKING-STORAGE: Local variables that persist during program execution
+      * Like instance variables in OOP or static variables in functions
            COPY RTNCODE.
            COPY ERRHAND.
 
@@ -93,13 +99,17 @@
                10  FILLER               PIC X(40) VALUE SPACES.
 
        PROCEDURE DIVISION.
+      * PROCEDURE DIVISION: Executable code section
+      * Similar to methods, functions, or main execution blocks in modern languages
        0000-MAIN.
+      * PERFORM statements are like function calls in modern languages
            PERFORM 1000-INITIALIZE
            PERFORM 2000-PROCESS-REPORT
            PERFORM 3000-CLEANUP
            GOBACK.
 
        1000-INITIALIZE.
+      * PERFORM calls subroutines/paragraphs (like function calls)
            PERFORM 1100-OPEN-FILES
            PERFORM 1200-WRITE-HEADERS
            PERFORM 1300-INIT-ACCUMULATORS.
@@ -109,6 +119,7 @@
            IF WS-DB2-STATUS NOT = '00'
                MOVE 'ERROR OPENING DB2 STATS'
                  TO WS-ERROR-MESSAGE
+      * PERFORM: Call error handling routine (like function call)
                PERFORM 9999-ERROR-HANDLER
            END-IF
 
@@ -116,6 +127,7 @@
            IF WS-BCH-STATUS NOT = '00'
                MOVE 'ERROR OPENING BATCH STATS'
                  TO WS-ERROR-MESSAGE
+      * PERFORM: Call error handling routine (like function call)
                PERFORM 9999-ERROR-HANDLER
            END-IF
 
@@ -123,6 +135,7 @@
            IF WS-REPORT-STATUS NOT = '00'
                MOVE 'ERROR OPENING REPORT FILE'
                  TO WS-ERROR-MESSAGE
+      * PERFORM: Call error handling routine (like function call)
                PERFORM 9999-ERROR-HANDLER
            END-IF.
 
@@ -136,6 +149,7 @@
            INITIALIZE WS-PERFORMANCE-METRICS.
 
        2000-PROCESS-REPORT.
+      * PERFORM statements call processing subroutines sequentially
            PERFORM 2100-PROCESS-DB2-STATS
            PERFORM 2200-PROCESS-BATCH-STATS
            PERFORM 2300-CALCULATE-METRICS
@@ -146,7 +160,9 @@
                AT END SET END-OF-DB2-STATS TO TRUE
            END-READ
            
+      * PERFORM UNTIL: Loop with condition (like while loop)
            PERFORM UNTIL END-OF-DB2-STATS
+      * PERFORM: Call processing routine for each record
                PERFORM 2110-ACCUMULATE-DB2-STATS
                READ DB2-STATS
                    AT END SET END-OF-DB2-STATS TO TRUE

@@ -10,8 +10,16 @@
       * - Transaction test scenarios                                 *
       * - Error condition data                                       *
       * - Performance test volumes                                   *
+      *                                                               *
+      * COBOL TEST DATA GENERATION FOR MODERN DEVELOPERS:            *
+      * This program creates test data files for system testing,     *
+      * similar to test fixtures or mock data generators in modern   *
+      * testing frameworks. Uses COBOL's file I/O and data           *
+      * manipulation capabilities.                                   *
       *****************************************************************
        ENVIRONMENT DIVISION.
+      * ENVIRONMENT DIVISION: Defines system configuration
+      * Similar to configuration files or environment setup in modern applications
        CONFIGURATION SECTION.
        SPECIAL-NAMES.
            CONSOLE IS CONS.
@@ -36,6 +44,8 @@
                FILE STATUS IS WS-RAND-STATUS.
 
        DATA DIVISION.
+      * DATA DIVISION: All variable and data structure declarations
+      * Similar to class properties or struct definitions in modern languages
        FILE SECTION.
        FD  TEST-CONFIG
            RECORDING MODE IS F
@@ -63,6 +73,8 @@
        01  SEED-RECORD             PIC 9(9).
 
        WORKING-STORAGE SECTION.
+      * WORKING-STORAGE: Local variables that persist during program execution
+      * Like instance variables in OOP or static variables in functions
            COPY RTNCODE.
            COPY ERRHAND.
 
@@ -80,6 +92,8 @@
 
        01  WS-PROCESSING-FLAGS.
            05  WS-END-OF-CONFIG     PIC X VALUE 'N'.
+      * 88-level condition names work like boolean constants or enums in modern languages
+      * providing readable condition checking
                88  END-OF-CONFIG    VALUE 'Y'.
 
        01  WS-COUNTERS.
@@ -106,13 +120,17 @@
            05  WS-TRAN-STATUS       PIC X(1).
 
        PROCEDURE DIVISION.
+      * PROCEDURE DIVISION: Executable code section
+      * Similar to methods, functions, or main execution blocks in modern languages
        0000-MAIN.
+      * PERFORM statements are like function calls or subroutine invocations in modern languages
            PERFORM 1000-INITIALIZE
            PERFORM 2000-PROCESS
            PERFORM 3000-CLEANUP
            GOBACK.
 
        1000-INITIALIZE.
+      * PERFORM statements call other paragraphs (like calling functions)
            PERFORM 1100-OPEN-FILES
            PERFORM 1200-INIT-RANDOM
            PERFORM 1300-INIT-COUNTERS.
@@ -154,24 +172,33 @@
            INITIALIZE WS-COUNTERS.
 
        2000-PROCESS.
+      * PERFORM UNTIL: like a while loop in modern languages
            PERFORM UNTIL END-OF-CONFIG
                READ TEST-CONFIG
                    AT END
                        SET END-OF-CONFIG TO TRUE
                    NOT AT END
+      * PERFORM calls another paragraph to process each record
                        PERFORM 2100-GENERATE-TEST-DATA
                END-READ
            END-PERFORM.
 
        2100-GENERATE-TEST-DATA.
+      * Generate different types of test data based on configuration
+      * EVALUATE is COBOL's switch statement for handling multiple conditions
+      * similar to switch/case in modern languages
            EVALUATE CFG-TEST-TYPE
                WHEN WS-PORTFOLIO
+      * Generate portfolio master test records
                    PERFORM 2200-GEN-PORTFOLIO
                WHEN WS-TRANSACTION
+      * Generate transaction test data
                    PERFORM 2300-GEN-TRANSACTION
                WHEN WS-ERROR-TEST
+      * Generate data to test error conditions
                    PERFORM 2400-GEN-ERROR-DATA
                WHEN WS-VOLUME-TEST
+      * Generate large volumes for performance testing
                    PERFORM 2500-GEN-VOLUME-DATA
                WHEN OTHER
                    MOVE 'INVALID TEST TYPE'
@@ -180,13 +207,16 @@
            END-EVALUATE.
 
        2200-GEN-PORTFOLIO.
+      * PERFORM VARYING: like a for loop in modern languages
            PERFORM VARYING WS-RECORDS-WRITTEN FROM 1 BY 1
                    UNTIL WS-RECORDS-WRITTEN > CFG-VOLUME
+      * Call subroutines to generate and write data
                PERFORM 2210-GEN-PORT-DATA
                PERFORM 2220-WRITE-PORT-RECORD
            END-PERFORM.
 
        2300-GEN-TRANSACTION.
+      * PERFORM VARYING: controlled loop like for(i=1; i<=volume; i++)
            PERFORM VARYING WS-RECORDS-WRITTEN FROM 1 BY 1
                    UNTIL WS-RECORDS-WRITTEN > CFG-VOLUME
                PERFORM 2310-GEN-TRAN-DATA
@@ -213,4 +243,4 @@
            IF WS-ERROR-COUNT > 100
                MOVE 12 TO RETURN-CODE
                GOBACK
-           END-IF. 
+           END-IF.                

@@ -13,6 +13,8 @@
        PROGRAM-ID. PORTMSTR.
        
        ENVIRONMENT DIVISION.
+      * ENVIRONMENT DIVISION: System and file configuration
+      * Similar to configuration files or environment setup in modern applications
        CONFIGURATION SECTION.
        SOURCE-COMPUTER. IBM-ZOS.
        OBJECT-COMPUTER. IBM-ZOS.
@@ -27,6 +29,8 @@
                FILE STATUS IS WS-PORT-STATUS.
        
        DATA DIVISION.
+      * DATA DIVISION: All variable and data structure declarations
+      * Similar to class properties or struct definitions in modern languages
        FILE SECTION.
        FD  PORTFOLIO-FILE
            RECORD CONTAINS 100 CHARACTERS.
@@ -35,10 +39,14 @@
            05  PORT-NAME           PIC X(50).
            05  PORT-CREATE-DATE    PIC X(10).
            05  PORT-STATUS         PIC X(01).
+      * COMP-3: Packed decimal format for efficient numeric storage
+      * Similar to decimal types in modern languages for financial data
            05  PORT-TOTAL-VALUE    PIC S9(13)V99 COMP-3.
            05  FILLER              PIC X(24).
        
        WORKING-STORAGE SECTION.
+      * WORKING-STORAGE: Local variables that persist during program execution
+      * Like instance variables in OOP or static variables in functions
       *----------------------------------------------------------------*
       * Constants and switches
       *----------------------------------------------------------------*
@@ -50,15 +58,21 @@
            
        01  WS-SWITCHES.
            05  WS-PORT-STATUS      PIC X(02).
+      * 88-level condition names work like boolean constants or enums
+      * in modern languages, providing readable condition checking
                88  PORT-SUCCESS    VALUE '00'.
                88  PORT-EOF        VALUE '10'.
                88  PORT-NOT-FOUND  VALUE '23'.
                88  PORT-DUP-KEY    VALUE '22'.
            
            05  WS-VALID-STATUS     PIC X(01).
+      * 88-level condition names work like boolean constants or enums
+      * in modern languages, providing readable condition checking
                88  VALID-STATUS    VALUE 'A' 'I' 'C'.
            
            05  WS-END-OF-FILE-SW   PIC X     VALUE 'N'.
+      * 88-level condition names work like boolean constants or enums
+      * in modern languages, providing readable condition checking
                88  END-OF-FILE              VALUE 'Y'.
                88  NOT-END-OF-FILE          VALUE 'N'.
            
@@ -67,24 +81,34 @@
       *----------------------------------------------------------------*
        01  WS-WORK-AREAS.
            05  WS-CURRENT-DATE     PIC X(10).
+      * COMP: Binary storage format for efficient numeric processing
+      * Similar to native integer types in modern languages
            05  WS-RETURN-CODE      PIC S9(4) COMP VALUE +0.
            
        LINKAGE SECTION.
        01  LS-COMMAND-AREA.
            05  LS-COMMAND          PIC X(01).
+      * 88-level condition names work like boolean constants or enums
+      * in modern languages, providing readable condition checking
                88  CREATE-PORT     VALUE 'C'.
                88  READ-PORT       VALUE 'R'.
                88  UPDATE-PORT     VALUE 'U'.
                88  DELETE-PORT     VALUE 'D'.
            05  LS-PORTFOLIO        PIC X(100).
+      * COMP: Binary storage format for efficient numeric processing
+      * Similar to native integer types in modern languages
            05  LS-RETURN-CODE      PIC S9(4) COMP.
            
        PROCEDURE DIVISION USING LS-COMMAND-AREA.
        0000-MAIN.
+      * PERFORM statements are like function calls or subroutine invocations in modern languages
            PERFORM 1000-INITIALIZE
            
+      * EVALUATE is COBOL's switch statement for handling multiple conditions
+      * Similar to switch/case in modern languages
            EVALUATE TRUE
                WHEN CREATE-PORT
+      * PERFORM statements are like function calls or subroutine invocations in modern languages
                    PERFORM 2000-CREATE-PORTFOLIO
                WHEN READ-PORT
                    PERFORM 3000-READ-PORTFOLIO
@@ -97,6 +121,7 @@
                    PERFORM 9000-ERROR
            END-EVALUATE
            
+      * PERFORM statements are like function calls or subroutine invocations in modern languages
            PERFORM 6000-TERMINATE
            GOBACK.
            
@@ -106,6 +131,7 @@
            OPEN I-O PORTFOLIO-FILE
            IF NOT PORT-SUCCESS
                MOVE 'Error opening Portfolio file' TO WS-ERROR-TEXT
+      * PERFORM statements are like function calls or subroutine invocations in modern languages
                PERFORM 9000-ERROR
            END-IF
            
@@ -118,6 +144,7 @@
       *----------------------------------------------------------------*
            MOVE LS-PORTFOLIO TO PORTFOLIO-RECORD
            
+      * PERFORM statements are like function calls or subroutine invocations in modern languages
            PERFORM 2100-VALIDATE-PORTFOLIO
            IF WS-RETURN-CODE NOT = WS-SUCCESS
                PERFORM 9000-ERROR
@@ -168,6 +195,8 @@
            
            READ PORTFOLIO-FILE
            
+      * EVALUATE is COBOL's switch statement for handling multiple conditions
+      * Similar to switch/case in modern languages
            EVALUATE TRUE
                WHEN PORT-SUCCESS
                    MOVE PORTFOLIO-RECORD TO LS-PORTFOLIO
@@ -186,6 +215,7 @@
       *----------------------------------------------------------------*
            MOVE LS-PORTFOLIO TO PORTFOLIO-RECORD
            
+      * PERFORM statements are like function calls or subroutine invocations in modern languages
            PERFORM 2100-VALIDATE-PORTFOLIO
            IF WS-RETURN-CODE NOT = WS-SUCCESS
                PERFORM 9000-ERROR
@@ -203,6 +233,7 @@
                PERFORM 9000-ERROR
            END-IF
            
+      * PERFORM statements are like function calls or subroutine invocations in modern languages
            PERFORM 2100-LOG-PORTFOLIO-UPDATE
            .
            
@@ -233,6 +264,7 @@
            
        9000-ERROR.
            MOVE WS-ERROR TO WS-RETURN-CODE
+      * PERFORM statements are like function calls or subroutine invocations in modern languages
            PERFORM 6000-TERMINATE
            GOBACK
            .
@@ -245,6 +277,8 @@
            MOVE ERR-CAT-VSAM TO LS-CATEGORY
            MOVE WS-FILE-STATUS TO LS-ERROR-CODE
            
+      * EVALUATE is COBOL's switch statement for handling multiple conditions
+      * Similar to switch/case in modern languages
            EVALUATE WS-FILE-STATUS
                WHEN ERR-VSAM-DUPKEY
                    MOVE ERR-WARNING TO LS-SEVERITY

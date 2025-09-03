@@ -8,17 +8,27 @@
        PROGRAM-ID. DB2STAT.
        
        ENVIRONMENT DIVISION.
+      * ENVIRONMENT DIVISION: Defines system configuration
+      * Similar to configuration files or environment setup in modern applications
        CONFIGURATION SECTION.
        SOURCE-COMPUTER. IBM-ZOS.
        OBJECT-COMPUTER. IBM-ZOS.
        
        DATA DIVISION.
+      * DATA DIVISION: All variable and data structure declarations
+      * Similar to class properties or struct definitions in modern languages
        WORKING-STORAGE SECTION.
+      * WORKING-STORAGE: Local variables that persist during program execution
+      * Like instance variables in OOP or static variables in functions
+      * EXEC SQL: Embedded SQL statements for database operations
+      * Similar to SQL queries in modern database frameworks
            EXEC SQL BEGIN DECLARE SECTION END-EXEC.
            01  WS-STATS-RECORD.
                05  WS-PROGRAM-ID      PIC X(8).
                05  WS-START-TIME      PIC X(26).
                05  WS-END-TIME        PIC X(26).
+      * COMP indicates binary storage format for efficient numeric processing
+      * Similar to native integer types in modern languages (int, long)
                05  WS-ROWS-READ       PIC S9(9) COMP.
                05  WS-ROWS-INSERTED   PIC S9(9) COMP.
                05  WS-ROWS-UPDATED    PIC S9(9) COMP.
@@ -28,6 +38,7 @@
                05  WS-CPU-TIME        PIC S9(9)V99 COMP-3.
                05  WS-ELAPSED-TIME    PIC S9(9)V99 COMP-3.
            EXEC SQL END DECLARE SECTION END-EXEC.
+      * End of SQL variable declarations section
            
            COPY SQLCA.
            COPY DBPROC.
@@ -40,12 +51,15 @@
        LINKAGE SECTION.
        01  LS-STAT-REQUEST.
            05  LS-FUNCTION         PIC X(4).
+      * 88-level condition names work like boolean constants or enums
+      * in modern languages, providing readable condition checking
                88  FUNC-INIT         VALUE 'INIT'.
                88  FUNC-UPDT         VALUE 'UPDT'.
                88  FUNC-TERM         VALUE 'TERM'.
                88  FUNC-DISP         VALUE 'DISP'.
            05  LS-PROGRAM-ID       PIC X(8).
            05  LS-STAT-DATA.
+      * COMP fields for efficient binary storage of statistics counters
                10  LS-ROWS-READ    PIC S9(9) COMP.
                10  LS-ROWS-INSRT   PIC S9(9) COMP.
                10  LS-ROWS-UPDT    PIC S9(9) COMP.
@@ -56,8 +70,11 @@
        
        PROCEDURE DIVISION USING LS-STAT-REQUEST.
        0000-MAIN.
+      * EVALUATE is COBOL's switch statement for handling multiple conditions
+      * Similar to switch/case in modern languages
            EVALUATE TRUE
                WHEN FUNC-INIT
+      * PERFORM statements are like function calls or subroutine invocations in modern languages
                    PERFORM 1000-INITIALIZE
                WHEN FUNC-UPDT
                    PERFORM 2000-UPDATE-STATS
@@ -81,11 +98,14 @@
            MOVE WS-CURRENT-TIMESTAMP TO WS-START-TIME
            MOVE WS-CURRENT-TIMESTAMP TO WS-START-TIMESTAMP
            
+      * PERFORM statements call other paragraphs (like function calls)
            PERFORM 1100-CREATE-STATS-TABLE
            PERFORM 1200-INSERT-INITIAL
            .
            
        1100-CREATE-STATS-TABLE.
+      * EXEC SQL: Create temporary table for statistics tracking
+      * Embedded SQL DDL statement similar to CREATE TABLE in modern databases
            EXEC SQL
                DECLARE GLOBAL TEMPORARY TABLE SESSION.DBSTATS
                (PROGRAM_ID      CHAR(8)      NOT NULL,
@@ -109,6 +129,8 @@
            .
            
        1200-INSERT-INITIAL.
+      * EXEC SQL: Insert initial statistics record
+      * Embedded SQL INSERT statement with COBOL variables (prefixed with :)
            EXEC SQL
                INSERT INTO SESSION.DBSTATS
                (PROGRAM_ID, START_TIME, ROWS_READ,
@@ -135,6 +157,8 @@
            MOVE LS-COMMITS    TO WS-COMMITS
            MOVE LS-ROLLBACKS  TO WS-ROLLBACKS
            
+      * EXEC SQL: Update statistics with current counters
+      * Embedded SQL UPDATE statement using COBOL host variables
            EXEC SQL
                UPDATE SESSION.DBSTATS
                SET ROWS_READ = :WS-ROWS-READ,
@@ -158,8 +182,11 @@
            ACCEPT WS-CURRENT-TIMESTAMP FROM TIME STAMP
            MOVE WS-CURRENT-TIMESTAMP TO WS-END-TIME
            
+      * PERFORM: Call calculation subroutine (like function call)
            PERFORM 3100-CALC-TIMES
            
+      * EXEC SQL: Final update with timing information
+      * Embedded SQL UPDATE for completion timestamp and performance metrics
            EXEC SQL
                UPDATE SESSION.DBSTATS
                SET END_TIME = :WS-END-TIME,
@@ -187,6 +214,8 @@
            .
            
        4000-DISPLAY-STATS.
+      * EXEC SQL: Retrieve final statistics for display
+      * Embedded SQL SELECT statement to fetch performance data
            EXEC SQL
                SELECT ROWS_READ, ROWS_INSERTED,
                       ROWS_UPDATED, ROWS_DELETED,

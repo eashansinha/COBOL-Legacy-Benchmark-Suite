@@ -9,37 +9,53 @@
        PROGRAM-ID. PORTVALD.
        
        ENVIRONMENT DIVISION.
+      * ENVIRONMENT DIVISION: Defines system configuration
+      * Similar to configuration files or environment setup in modern applications
        CONFIGURATION SECTION.
        SOURCE-COMPUTER. IBM-ZOS.
        OBJECT-COMPUTER. IBM-ZOS.
        
        DATA DIVISION.
+      * DATA DIVISION: All variable and data structure declarations
+      * Similar to class properties or struct definitions in modern languages
        WORKING-STORAGE SECTION.
+      * WORKING-STORAGE: Local variables that persist during program execution
+      * Like instance variables in OOP or static variables in functions
            COPY PORTVAL.
            
        LINKAGE SECTION.
        01  LS-VALIDATION-REQUEST.
            05  LS-VALIDATE-TYPE    PIC X(1).
+      * 88-level condition names work like boolean constants or enums
+      * in modern languages, providing readable condition checking
                88  LS-VAL-ID         VALUE 'I'.
                88  LS-VAL-ACCT       VALUE 'A'.
                88  LS-VAL-TYPE       VALUE 'T'.
                88  LS-VAL-AMT        VALUE 'M'.
            05  LS-INPUT-VALUE      PIC X(50).
            05  LS-RETURN-CODE      PIC S9(4) COMP.
+      * COMP indicates binary storage format for efficient numeric processing
+      * Similar to native integer types in modern languages
            05  LS-ERROR-MSG        PIC X(50).
        
        PROCEDURE DIVISION USING LS-VALIDATION-REQUEST.
        0000-MAIN.
            INITIALIZE VAL-WORK-AREAS
            
+      * EVALUATE is COBOL's switch statement for handling multiple conditions
+      * Similar to switch/case in modern languages
            EVALUATE TRUE
                WHEN LS-VAL-ID
+      * PERFORM statements are like function calls or subroutine invocations
                    PERFORM 1000-VALIDATE-ID
                WHEN LS-VAL-ACCT
+      * PERFORM statements are like function calls or subroutine invocations
                    PERFORM 2000-VALIDATE-ACCOUNT
                WHEN LS-VAL-TYPE
+      * PERFORM statements are like function calls or subroutine invocations
                    PERFORM 3000-VALIDATE-TYPE
                WHEN LS-VAL-AMT
+      * PERFORM statements are like function calls or subroutine invocations
                    PERFORM 4000-VALIDATE-AMOUNT
                WHEN OTHER
                    MOVE VAL-INVALID-ID TO LS-RETURN-CODE
@@ -117,4 +133,4 @@
            
            MOVE VAL-SUCCESS TO LS-RETURN-CODE
            MOVE SPACES TO LS-ERROR-MSG
-           . 
+           .              

@@ -10,8 +10,15 @@
       * - Transaction activity                                         *
       * - Exception reporting                                          *
       * - Performance metrics                                          *
+      *                                                               *
+      * COBOL REPORT GENERATION FOR MODERN DEVELOPERS:               *
+      * This demonstrates batch report generation using COBOL file    *
+      * processing. Similar to ETL processes or report generators     *
+      * in modern data processing systems.                            *
       *****************************************************************
        ENVIRONMENT DIVISION.
+      * ENVIRONMENT DIVISION: System and file configuration
+      * Similar to configuration files or environment setup in modern applications
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT POSITION-MASTER ASSIGN TO POSMSTRE
@@ -31,6 +38,8 @@
                FILE STATUS IS WS-REPORT-STATUS.
 
        DATA DIVISION.
+      * DATA DIVISION: All variable and data structure declarations
+      * Similar to class properties or struct definitions in modern languages
        FILE SECTION.
            COPY POSREC.
            COPY TRNREC.
@@ -41,6 +50,8 @@
        01  REPORT-RECORD             PIC X(132).
 
        WORKING-STORAGE SECTION.
+      * WORKING-STORAGE: Local variables that persist during program execution
+      * Like instance variables in OOP or static variables in functions
            COPY RTNCODE.
            COPY ERRHAND.
 
@@ -63,25 +74,33 @@
                10  FILLER            PIC X(107) VALUE SPACES.
 
        01  WS-POSITION-DETAIL.
-           05  WS-POS-PORTFOLIO     PIC X(10).
+      * Report line format with edited PICTURE clauses for display
+           05  WS-POS-PORTFOLIO     PIC X(10).           
            05  FILLER               PIC X(2) VALUE SPACES.
-           05  WS-POS-DESCRIPTION   PIC X(30).
+           05  WS-POS-DESCRIPTION   PIC X(30).           
            05  FILLER               PIC X(2) VALUE SPACES.
-           05  WS-POS-QUANTITY      PIC ZZZ,ZZZ,ZZ9.99.
+      * PIC ZZZ,ZZZ,ZZ9.99: Edited numeric with zero suppression and commas
+           05  WS-POS-QUANTITY      PIC ZZZ,ZZZ,ZZ9.99.  
            05  FILLER               PIC X(2) VALUE SPACES.
-           05  WS-POS-VALUE         PIC $$$$,$$$,$$9.99.
+      * PIC $$$$,$$$,$$9.99: Currency format with dollar sign and commas
+           05  WS-POS-VALUE         PIC $$$$,$$$,$$9.99. 
            05  FILLER               PIC X(2) VALUE SPACES.
-           05  WS-POS-CHANGE-PCT    PIC +ZZ9.99.
+      * PIC +ZZ9.99: Signed percentage with zero suppression
+           05  WS-POS-CHANGE-PCT    PIC +ZZ9.99.         
            05  FILLER               PIC X(40) VALUE SPACES.
 
        PROCEDURE DIVISION.
+      * PROCEDURE DIVISION: Executable code section
+      * Similar to methods, functions, or main execution blocks in modern languages
        0000-MAIN.
+      * PERFORM statements are like function calls in modern languages
            PERFORM 1000-INITIALIZE
            PERFORM 2000-PROCESS-REPORT
            PERFORM 3000-CLEANUP
            GOBACK.
 
        1000-INITIALIZE.
+      * PERFORM calls subroutines (like function calls)
            PERFORM 1100-OPEN-FILES
            PERFORM 1200-WRITE-HEADERS.
 
@@ -123,6 +142,7 @@
                AT END SET END-OF-POSITIONS TO TRUE
            END-READ
            
+      * PERFORM UNTIL: like while loop with function calls
            PERFORM UNTIL END-OF-POSITIONS
                PERFORM 2110-FORMAT-POSITION
                READ POSITION-MASTER
@@ -131,13 +151,17 @@
            END-PERFORM.
 
        2110-FORMAT-POSITION.
+      * Format position data for report output
+      * MOVE statements transfer data between fields
            MOVE POS-PORTFOLIO-ID   TO WS-POS-PORTFOLIO
            MOVE POS-DESCRIPTION    TO WS-POS-DESCRIPTION
            MOVE POS-QUANTITY       TO WS-POS-QUANTITY
            MOVE POS-CURRENT-VALUE  TO WS-POS-VALUE
+      * COMPUTE: COBOL's arithmetic statement (like assignment with calculation)
            COMPUTE WS-POS-CHANGE-PCT = 
                (POS-CURRENT-VALUE - POS-PREVIOUS-VALUE) /
                 POS-PREVIOUS-VALUE * 100
+      * WRITE FROM: Output formatted line to report file
            WRITE REPORT-RECORD FROM WS-POSITION-DETAIL.
 
        2200-PROCESS-TRANSACTIONS.
@@ -157,4 +181,4 @@
        9999-ERROR-HANDLER.
            DISPLAY WS-ERROR-MESSAGE
            MOVE 12 TO RETURN-CODE
-           GOBACK. 
+           GOBACK.            
